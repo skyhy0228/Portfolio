@@ -1,0 +1,269 @@
+---
+import { Picture } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Icon from '../Icon.astro';
+import EvidenceLinks from '../EvidenceLinks.astro';
+import { categoryLabels, formatPeriod, formatTeam, projectUrl } from '../../lib/site';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+
+const { projects } = Astro.props;
+
+/** 메인 화면에는 핵심 근거 최대 3개만 보여 준다 */
+function topEvidence(project: CollectionEntry<'projects'>) {
+  const d = project.data;
+  const pool = [
+    ...(d.technicalDecisions[0]?.evidence ?? []),
+    ...(d.evaluation[0]?.evidence ?? []),
+    ...(d.implementation[0]?.evidence ?? []),
+    ...d.evidence,
+  ];
+  const seen = new Set<string>();
+  return pool
+    .filter((e) => {
+      const key = e.url ?? e.label;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, 3);
+}
+---
+
+<section id="featured" class="section" aria-labelledby="featured-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="featured-title" class="section-title">
+        대표 프로젝트
+      </h2>
+      <p class="section-lead">
+        기술적으로 가장 깊이 다룬 세 가지입니다. 각 프로젝트의 상세 페이지에 구조, 기술 선택 이유,
+        문제 해결 과정, 검증 결과와 근거를 정리했습니다.
+      </p>
+    </div>
+
+    <ol class="features" role="list">
+      {projects.map((project) => {
+        const d = project.data;
+        const period = formatPeriod(d.period);
+        const cover = d.images[0];
+        return (
+          <li class="feature">
+            <div class="feature-aside">
+              <dl class="meta-list">
+                <dt>분류</dt>
+                <dd>{categoryLabels[d.category]}</dd>
+                {period && (
+                  <>
+                    <dt>기간</dt>
+                    <dd>{period}</dd>
+                  </>
+                )}
+                <dt>인원</dt>
+                <dd>{formatTeam(d.team)}</dd>
+                <dt>역할</dt>
+                <dd>{d.role}</dd>
+                {d.outcome && (
+                  <>
+                    <dt>성과</dt>
+                    <dd>{d.outcome}</dd>
+                  </>
+                )}
+              </dl>
+              {/* 성과 항목에 수상을 적은 경우 같은 내용을 두 번 보여 주지 않는다 */}
+              {d.award && !d.outcome && (
+                <p class="feature-award">
+                  <Icon name="award" />
+                  <span>
+                    {d.award.title}
+                    <small>{d.award.event}</small>
+                  </span>
+                </p>
+              )}
+              {cover && (
+                <Picture
+                  class="feature-cover"
+                  src={cover.src}
+                  alt={cover.alt}
+                  formats={['avif', 'webp']}
+                  widths={[360, 600]}
+                  sizes="(max-width: 56rem) 100vw, 360px"
+                />
+              )}
+            </div>
+
+            <div class="feature-body">
+              <h3 class="feature-title">
+                <a href={projectUrl(project.id)}>{d.title}</a>
+              </h3>
+              <p class="feature-subtitle">{d.subtitle}</p>
+              <p class="feature-summary">{d.summary}</p>
+              {d.highlights.length > 0 && (
+                <ul class="feature-highlights" role="list">
+                  {d.highlights.map((h) => (
+                    <li>{h}</li>
+                  ))}
+                </ul>
+              )}
+              <ul class="tech-list" aria-label="사용 기술">
+                {d.techStack.map((t) => (
+                  <li>{t}</li>
+                ))}
+              </ul>
+              <div class="feature-footer">
+                <EvidenceLinks items={topEvidence(project)} variant="inline" title="대표 근거" />
+                <div class="feature-actions">
+                  <a class="button" href={projectUrl(project.id)}>
+                    상세 보기<span class="visually-hidden">: {d.title}</span>
+                  </a>
+                  {d.links.github && (
+                    <a class="button button--quiet" href={d.links.github}>
+                      <Icon name="github" />
+                      코드<span class="visually-hidden">: {d.title} GitHub 저장소</span>
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .features {
+    display: grid;
+    gap: var(--space-7);
+    margin: 0;
+  }
+
+  .feature {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 2fr);
+    gap: var(--space-6);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .feature:first-child {
+    border-top-width: 2px;
+    border-top-color: var(--ink);
+  }
+
+  .feature-aside {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+  }
+
+  .feature-award {
+    display: flex;
+    gap: var(--space-2);
+    align-items: flex-start;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .feature-award :global(svg) {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.1rem;
+  }
+
+  .feature-award small {
+    display: block;
+    font-weight: 400;
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+  }
+
+  .feature-aside :global(.feature-cover img),
+  .feature-aside :global(img.feature-cover) {
+    width: 100%;
+    border-radius: var(--radius-s);
+  }
+
+  .feature-title {
+    font-size: var(--fs-lg);
+    letter-spacing: -0.03em;
+  }
+
+  .feature-title a {
+    text-decoration: none;
+  }
+
+  .feature-title a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
+  .feature-subtitle {
+    margin-top: var(--space-1);
+    font-size: var(--fs-md);
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+
+  .feature-summary {
+    margin-top: var(--space-4);
+    max-width: var(--measure);
+  }
+
+  .feature-highlights {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-4) 0;
+    max-width: var(--measure);
+  }
+
+  .feature-highlights li {
+    position: relative;
+    padding-left: var(--space-5);
+  }
+
+  .feature-highlights li::before {
+    content: '';
+    position: absolute;
+    left: 0.2rem;
+    top: 0.75em;
+    width: 0.65rem;
+    height: 2px;
+    background: var(--ink);
+  }
+
+  .feature-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+  }
+
+  .feature-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  @media (max-width: 56rem) {
+    .feature {
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+    }
+
+    .feature-aside {
+      order: 2;
+    }
+
+    .feature-body {
+      order: 1;
+    }
+  }
+</style>

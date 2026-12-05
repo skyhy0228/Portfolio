@@ -1,0 +1,296 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import EvidenceLinks from '../EvidenceLinks.astro';
+
+interface Props {
+  activities: CollectionEntry<'activities'>[];
+}
+
+const { activities } = Astro.props;
+
+const kindLabels = {
+  leadership: '리더십',
+  global: '해외 경험',
+  volunteer: '봉사',
+  award: '수상',
+  education: '교육',
+} as const;
+
+// 기간을 아는 활동은 최신순, 모르는 활동은 끝에 둔다.
+const sorted = [...activities].sort((a, b) => {
+  const ka = a.data.sortKey ?? '';
+  const kb = b.data.sortKey ?? '';
+  return kb.localeCompare(ka);
+});
+
+// 확대 보기용 큰 이미지 (클릭할 때만 불러온다)
+const large = new Map<string, string>();
+for (const activity of sorted) {
+  for (const [i, img] of activity.data.images.entries()) {
+    const result = await getImage({ src: img.src, width: 1600, format: 'webp' });
+    large.set(`${activity.id}-${i}`, result.src);
+  }
+}
+---
+
+<section id="activities" class="section" aria-labelledby="activities-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="activities-title" class="section-title">
+        활동과 수상
+      </h2>
+      <p class="section-lead">
+        학생자치, 해외 프로그램, 봉사, 대회에서 맡은 역할입니다. 사진은 직접 확인한 장면만
+        설명했습니다.
+      </p>
+    </div>
+
+    <ol class="activity-list" role="list">
+      {sorted.map((activity) => {
+        const d = activity.data;
+        return (
+          <li class="activity">
+            <div class="activity-head">
+              <p class="activity-kind">
+                <span class="tag">{kindLabels[d.kind]}</span>
+                {d.period && <span class="activity-period">{d.period}</span>}
+              </p>
+              <h3 class="activity-title">{d.title}</h3>
+              {(d.organization || d.role) && (
+                <p class="activity-org">
+                  {d.organization}
+                  {d.organization && d.role && ', '}
+                  {d.role}
+                </p>
+              )}
+            </div>
+            <div class="activity-body">
+              <p>{d.summary}</p>
+              {d.points.length > 0 && (
+                <ul class="activity-points" role="list">
+                  {d.points.map((point) => (
+                    <li>{point}</li>
+                  ))}
+                </ul>
+              )}
+              <EvidenceLinks items={d.evidence} variant="inline" />
+            </div>
+            {d.images.length > 0 && (
+              <div class="activity-media">
+                {d.images.map((img, i) => (
+                  <figure>
+                    <button
+                      type="button"
+                      class="zoom"
+                      data-zoom-src={large.get(`${activity.id}-${i}`)}
+                      data-zoom-alt={img.alt}
+                      data-zoom-caption={img.caption ?? ''}
+                      aria-label={`사진 크게 보기: ${img.caption ?? d.title}`}
+                    >
+                      <Picture
+                        src={img.src}
+                        alt={img.alt}
+                        formats={['avif', 'webp']}
+                        widths={[320, 640]}
+                        sizes="(max-width: 48rem) 100vw, 320px"
+                      />
+                    </button>
+                    {img.caption && <figcaption>{img.caption}</figcaption>}
+                  </figure>
+                ))}
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+
+  <dialog class="lightbox" aria-label="사진 크게 보기" data-lightbox>
+    <form method="dialog" class="lightbox-close">
+      <button type="submit" class="button button--quiet">
+        닫기
+      </button>
+    </form>
+    <figure data-lightbox-figure>
+      <figcaption data-lightbox-caption></figcaption>
+    </figure>
+  </dialog>
+</section>
+
+<style>
+  .activity-list {
+    margin: 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .activity {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr) minmax(0, 0.75fr);
+    gap: var(--space-4) var(--space-6);
+    padding-block: var(--space-6);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .activity-kind {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+  }
+
+  .activity-title {
+    margin-top: var(--space-2);
+    font-size: var(--fs-md);
+    letter-spacing: -0.02em;
+  }
+
+  .activity-org {
+    margin-top: var(--space-1);
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+  }
+
+  .activity-body {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+    max-width: var(--measure);
+  }
+
+  .activity-points {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+  }
+
+  .activity-points li {
+    position: relative;
+    padding-left: var(--space-4);
+  }
+
+  .activity-points li::before {
+    content: '';
+    position: absolute;
+    left: 0.15rem;
+    top: 0.75em;
+    width: 0.5rem;
+    height: 1.5px;
+    background: var(--ink-3);
+  }
+
+  .activity-media figure {
+    margin: 0;
+  }
+
+  .zoom {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+    border-radius: var(--radius-s);
+    overflow: hidden;
+  }
+
+  .zoom :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .activity-media figcaption {
+    margin-top: var(--space-2);
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+  }
+
+  .lightbox {
+    width: min(92vw, 72rem);
+    max-height: 92vh;
+    padding: var(--space-4);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-m);
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .lightbox::backdrop {
+    background: rgb(10 14 20 / 0.78);
+  }
+
+  .lightbox-close {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: var(--space-3);
+  }
+
+  .lightbox figure {
+    margin: 0;
+  }
+
+  .lightbox :global(img) {
+    width: 100%;
+    max-height: 74vh;
+    object-fit: contain;
+  }
+
+  .lightbox figcaption {
+    margin-top: var(--space-2);
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 60rem) {
+    .activity {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .activity-head {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .activity {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+  const figure = dialog?.querySelector<HTMLElement>('[data-lightbox-figure]');
+  const caption = dialog?.querySelector<HTMLElement>('[data-lightbox-caption]');
+  let opener: HTMLElement | null = null;
+
+  document.querySelectorAll<HTMLButtonElement>('[data-zoom-src]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (!dialog || !figure || !caption || typeof dialog.showModal !== 'function') return;
+      opener = button;
+      // 큰 이미지는 열 때만 만든다 (src 없는 img를 미리 두지 않기 위해)
+      figure.querySelector('img')?.remove();
+      const img = document.createElement('img');
+      img.src = button.dataset.zoomSrc ?? '';
+      img.alt = button.dataset.zoomAlt ?? '';
+      figure.prepend(img);
+      caption.textContent = button.dataset.zoomCaption ?? '';
+      dialog.showModal();
+    });
+  });
+
+  // 배경을 누르면 닫고, 닫힌 뒤에는 연 버튼으로 초점을 돌려준다.
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+
+  dialog?.addEventListener('close', () => {
+    opener?.focus();
+  });
+</script>

@@ -1,0 +1,322 @@
+---
+import Icon from './Icon.astro';
+import { profile } from '../data/profile';
+import { withBase } from '../lib/site';
+
+interface Props {
+  page: 'home' | 'detail' | 'other';
+}
+
+const { page } = Astro.props;
+const onHome = page === 'home';
+
+const sections = [
+  { id: 'featured', label: '대표 프로젝트' },
+  { id: 'research', label: '연구' },
+  { id: 'projects', label: '전체 프로젝트' },
+  { id: 'skills', label: '기술' },
+  { id: 'activities', label: '활동' },
+  { id: 'contact', label: '연락' },
+];
+
+const href = (id: string) => (onHome ? `#${id}` : withBase(`#${id}`));
+---
+
+<header class="site-header" data-home={onHome ? 'true' : undefined}>
+  <div class="container header-inner">
+    <a class="brand" href={onHome ? '#top' : withBase()}>
+      <span class="brand-name">{profile.name}</span>
+      <span class="brand-role">AI 개발자</span>
+    </a>
+
+    <button
+      class="icon-button menu-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-nav"
+    >
+      <Icon name="menu" class="icon-open" />
+      <Icon name="close" class="icon-close" />
+      <span class="visually-hidden">메뉴</span>
+    </button>
+
+    <nav id="site-nav" class="site-nav" aria-label="주요 메뉴">
+      <ul role="list">
+        {sections.map((s) => (
+          <li>
+            <a href={href(s.id)} data-section={s.id}>
+              {s.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <button class="icon-button theme-toggle" type="button" aria-label="어두운 화면으로 전환">
+        <Icon name="moon" class="icon-moon" />
+        <Icon name="sun" class="icon-sun" />
+      </button>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--paper) 94%, transparent);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    .site-header {
+      backdrop-filter: blur(8px);
+    }
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: var(--header-h);
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .brand-name {
+    font-weight: 600;
+    font-size: var(--fs-md);
+    letter-spacing: -0.02em;
+  }
+
+  .brand-role {
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .site-nav ul {
+    display: flex;
+    gap: var(--space-1);
+    margin: 0;
+  }
+
+  .site-nav a {
+    display: block;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+    text-decoration: none;
+    border-radius: var(--radius-s);
+  }
+
+  .site-nav a:hover {
+    color: var(--ink);
+    background: var(--surface);
+  }
+
+  /* 현재 보고 있는 섹션: 형광펜 밑줄 */
+  .site-nav a[aria-current='true'] {
+    color: var(--ink);
+    background: linear-gradient(transparent 62%, var(--marker) 62%);
+  }
+
+  .icon-button {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-s);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .icon-button:hover {
+    border-color: var(--rule-strong);
+  }
+
+  /* 아이콘 SVG는 Icon 컴포넌트가 렌더링하므로 :global()로 지정한다 */
+  .icon-button :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  /* 테마 아이콘: 지금 테마의 반대를 보여 준다 */
+  .theme-toggle :global(.icon-sun) {
+    display: none;
+  }
+
+  :global([data-theme='dark']) .theme-toggle :global(.icon-sun) {
+    display: block;
+  }
+
+  :global([data-theme='dark']) .theme-toggle :global(.icon-moon) {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .theme-toggle :global(.icon-sun) {
+      display: block;
+    }
+
+    :global(:root:not([data-theme='light'])) .theme-toggle :global(.icon-moon) {
+      display: none;
+    }
+  }
+
+  .menu-toggle,
+  .menu-toggle :global(.icon-close) {
+    display: none;
+  }
+
+  @media (max-width: 60rem) {
+    .brand-role {
+      display: none;
+    }
+
+    .menu-toggle {
+      display: inline-grid;
+    }
+
+    .menu-toggle[aria-expanded='true'] :global(.icon-open) {
+      display: none;
+    }
+
+    .menu-toggle[aria-expanded='true'] :global(.icon-close) {
+      display: block;
+    }
+
+    .site-nav {
+      position: absolute;
+      inset: 100% 0 auto 0;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      padding: var(--space-2) var(--gutter) var(--space-4);
+      background: var(--paper);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    /* JS가 있을 때만 메뉴를 접는다. JS가 없으면 항상 펼쳐 둔다. */
+    :global(.js) .site-header:not(.is-open) .site-nav {
+      display: none;
+    }
+
+    .site-nav ul {
+      flex-direction: column;
+    }
+
+    .site-nav a {
+      padding: var(--space-3) var(--space-2);
+      font-size: var(--fs-base);
+    }
+
+    .theme-toggle {
+      align-self: flex-start;
+      margin-top: var(--space-2);
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const menuButton = header?.querySelector<HTMLButtonElement>('.menu-toggle');
+  const themeButton = header?.querySelector<HTMLButtonElement>('.theme-toggle');
+  const nav = header?.querySelector<HTMLElement>('.site-nav');
+
+  // 모바일 메뉴
+  function setMenu(open: boolean) {
+    if (!header || !menuButton) return;
+    header.classList.toggle('is-open', open);
+    menuButton.setAttribute('aria-expanded', String(open));
+  }
+
+  menuButton?.addEventListener('click', () => {
+    setMenu(menuButton.getAttribute('aria-expanded') !== 'true');
+  });
+
+  nav?.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement).closest('a')) setMenu(false);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && header?.classList.contains('is-open')) {
+      setMenu(false);
+      menuButton?.focus();
+    }
+  });
+
+  // 테마 전환: 시스템 설정을 기본으로 하고, 사용자가 고르면 저장한다.
+  const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function currentTheme(): 'light' | 'dark' {
+    const explicit = document.documentElement.dataset.theme;
+    if (explicit === 'light' || explicit === 'dark') return explicit;
+    return darkQuery.matches ? 'dark' : 'light';
+  }
+
+  function updateThemeLabel() {
+    themeButton?.setAttribute(
+      'aria-label',
+      currentTheme() === 'dark' ? '밝은 화면으로 전환' : '어두운 화면으로 전환',
+    );
+  }
+
+  themeButton?.addEventListener('click', () => {
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      /* 저장하지 못해도 현재 화면에는 적용된다 */
+    }
+    updateThemeLabel();
+  });
+
+  darkQuery.addEventListener('change', updateThemeLabel);
+  updateThemeLabel();
+
+  // 현재 보고 있는 섹션 표시 (홈에서만)
+  if (header?.dataset.home === 'true' && 'IntersectionObserver' in window) {
+    const links = new Map<string, HTMLAnchorElement>();
+    header.querySelectorAll<HTMLAnchorElement>('a[data-section]').forEach((link) => {
+      links.set(link.dataset.section ?? '', link);
+    });
+
+    const visible = new Set<string>();
+    const order = [...links.keys()];
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target.id);
+          else visible.delete(entry.target.id);
+        }
+        const active = order.find((id) => visible.has(id));
+        links.forEach((link, id) => {
+          if (id === active) link.setAttribute('aria-current', 'true');
+          else link.removeAttribute('aria-current');
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+
+    order.forEach((id) => {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    });
+  }
+</script>

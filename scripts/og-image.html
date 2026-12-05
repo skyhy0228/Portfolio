@@ -1,0 +1,83 @@
+<!doctype html>
+<!--
+  공유용 대표 이미지(public/og-image.png, 1200x630) 템플릿.
+  이름·소개 문구를 바꾸면 이 파일을 브라우저로 1200x630 크기로 캡처해 다시 만든다.
+  (README의 '공유 이미지 다시 만들기' 참고)
+-->
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../node_modules/@fontsource/ibm-plex-sans-kr/400.css" />
+    <link rel="stylesheet" href="../node_modules/@fontsource/ibm-plex-sans-kr/600.css" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+      }
+
+      body {
+        box-sizing: border-box;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        padding: 72px 88px;
+        background: #fbfbfa;
+        color: #18212d;
+        font-family: 'IBM Plex Sans KR', sans-serif;
+        word-break: keep-all;
+        border-top: 14px solid #18212d;
+      }
+
+      .role {
+        font-size: 30px;
+        color: #485361;
+      }
+
+      .name {
+        margin: 18px 0 0;
+        font-size: 120px;
+        font-weight: 600;
+        letter-spacing: -0.045em;
+        line-height: 1;
+      }
+
+      .tagline {
+        align-self: end;
+        margin: 0;
+        font-size: 44px;
+        font-weight: 600;
+        line-height: 1.4;
+        letter-spacing: -0.03em;
+        max-width: 960px;
+      }
+
+      .tagline span {
+        background: linear-gradient(transparent 58%, #ffe27a 58%);
+      }
+
+      .meta {
+        margin-top: 34px;
+        padding-top: 22px;
+        border-top: 2px solid #dce0e5;
+        font-size: 26px;
+        color: #485361;
+        display: flex;
+        justify-content: space-between;
+      }
+    </style>
+  </head>
+  <body>
+    <div>
+      <div class="role">AI 개발자 포트폴리오</div>
+      <p class="name">이호열</p>
+    </div>
+    <p class="tagline">
+      검색·추천·LLM 시스템을 만들고,<br /><span>그 결과가 근거와 맞는지 확인합니다.</span>
+    </p>
+    <div class="meta">
+      <span>AI 튜터 가드레일 · 뉴스 개인화 추천 · Scene Graph 연구</span>
+      <span>github.com/skyhy0228</span>
+    </div>
+  </body>
+</html>

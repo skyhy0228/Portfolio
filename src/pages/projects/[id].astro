@@ -1,0 +1,932 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArchitectureFlow from '../../components/ArchitectureFlow.astro';
+import EvidenceLinks from '../../components/EvidenceLinks.astro';
+import Icon from '../../components/Icon.astro';
+import {
+  categoryLabels,
+  childrenOf,
+  formatPeriod,
+  formatTeam,
+  projectUrl,
+  statusLabels,
+  withBase,
+} from '../../lib/site';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).filter((p) => p.data.detail);
+  const ordered = projects.sort(
+    (a, b) =>
+      Number(b.data.featured) - Number(a.data.featured) ||
+      a.data.order - b.data.order ||
+      a.id.localeCompare(b.id),
+  );
+  return ordered.map((project, index) => ({
+    params: { id: project.id },
+    props: {
+      project,
+      next: ordered[(index + 1) % ordered.length],
+    },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'>;
+}
+
+const { project, next } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const period = formatPeriod(d.period);
+
+const allProjects = await getCollection('projects');
+const parent = d.parent ? allProjects.find((p) => p.id === d.parent) : undefined;
+const children = childrenOf(project.id, allProjects);
+const caseGroups = [
+  { title: '주요 사례', items: children.filter((c) => !c.data.supporting) },
+  { title: '그 밖의 사례', items: children.filter((c) => c.data.supporting) },
+].filter((group) => group.items.length > 0);
+
+const sections = [
+  { id: 'overview', label: '개요', show: true },
+  { id: 'contribution', label: '역할과 기여', show: Boolean(d.contribution) },
+  { id: 'cases', label: '개별 프로젝트', show: children.length > 0 },
+  { id: 'architecture', label: '구조', show: Boolean(d.architecture) },
+  { id: 'implementation', label: '핵심 구현', show: d.implementation.length > 0 },
+  { id: 'decisions', label: '기술 선택 이유', show: d.technicalDecisions.length > 0 },
+  { id: 'challenges', label: '문제 해결', show: d.challenges.length > 0 },
+  { id: 'evaluation', label: '검증과 결과', show: d.evaluation.length > 0 || Boolean(d.award) },
+  { id: 'limitations', label: '한계', show: d.limitations.length > 0 },
+].filter((s) => s.show);
+---
+
+<BaseLayout title={d.title} description={`${d.subtitle}. ${d.summary}`} page="detail">
+  <article class="detail container">
+    <nav class="breadcrumb" aria-label="현재 위치">
+      <a href={withBase('#projects')}>
+        <Icon name="arrow-left" />
+        전체 프로젝트
+      </a>
+    </nav>
+
+    <header class="detail-head">
+      <p class="detail-tags">
+        {d.featured && <span class="tag tag--featured">대표 프로젝트</span>}
+        <span class="tag">{categoryLabels[d.category]}</span>
+        <span class="tag">{statusLabels[d.status]}</span>
+        {parent && (
+          <a class="tag tag--link" href={projectUrl(parent.id)}>
+            {parent.data.shortTitle ?? parent.data.title}의 사례
+          </a>
+        )}
+      </p>
+      <h1 class="detail-title">{d.title}</h1>
+      <p class="detail-subtitle">{d.subtitle}</p>
+
+      <dl class="detail-meta">
+        {period && (
+          <div>
+            <dt>기간</dt>
+            <dd>
+              {period}
+              {d.period?.note && <small>{d.period.note}</small>}
+            </dd>
+          </div>
+        )}
+        <div>
+          <dt>인원</dt>
+          <dd>
+            {formatTeam(d.team)}
+            {d.team.note && <small>{d.team.note}</small>}
+          </dd>
+        </div>
+        <div>
+          <dt>역할</dt>
+          <dd>
+            {d.role}
+            {d.outcome && <small>{d.outcome}</small>}
+          </dd>
+        </div>
+        {d.techStack.length > 0 && (
+          <div>
+            <dt>기술</dt>
+            <dd>
+              <ul class="tech-list">
+                {d.techStack.map((t) => (
+                  <li>{t}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        )}
+      </dl>
+
+      <div class="detail-actions">
+        {d.links.github && (
+          <a class="button" href={d.links.github}>
+            <Icon name="github" />
+            GitHub 저장소
+          </a>
+        )}
+        {d.links.demo && (
+          <a class="button button--quiet" href={d.links.demo}>
+            배포된 화면
+            <Icon name="external" />
+          </a>
+        )}
+        {d.visibility === 'private' && !d.links.github && (
+          <p class="detail-private">코드는 공개하지 않은 프로젝트입니다.</p>
+        )}
+      </div>
+
+      {sections.length > 2 && (
+        <nav class="toc" aria-label="이 페이지의 내용">
+          <ol role="list">
+            {sections.map((s) => (
+              <li>
+                <a href={`#${s.id}`}>{s.label}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+    </header>
+
+    <section id="overview" class="block" aria-labelledby="overview-title">
+      <h2 id="overview-title" class="block-title">
+        개요
+      </h2>
+      <div class="claim">
+        <div class="claim-body prose">
+          <p>{d.summary}</p>
+          {d.problem && (
+            <>
+              <h3>해결하려던 문제</h3>
+              <p>{d.problem}</p>
+            </>
+          )}
+          <Content />
+        </div>
+        <EvidenceLinks items={d.evidence} />
+      </div>
+    </section>
+
+    {d.contribution && (
+      <section id="contribution" class="block" aria-labelledby="contribution-title">
+        <h2 id="contribution-title" class="block-title">
+          역할과 기여
+        </h2>
+        <div class="claim">
+          <div class="claim-body">
+            <div class="contrib">
+              <div>
+                <h3>직접 한 일</h3>
+                <ul class="check-list" role="list">
+                  {d.contribution.mine.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </div>
+              {d.contribution.team.length > 0 && (
+                <div>
+                  <h3>{d.contribution.teamTitle}</h3>
+                  <ul class="plain-list" role="list">
+                    {d.contribution.team.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+            {d.contribution.aiAssist && (
+              <p class="ai-note">
+                <strong>AI 코딩 도구 사용</strong>
+                {d.contribution.aiAssist}
+              </p>
+            )}
+          </div>
+          <EvidenceLinks items={d.contribution.evidence} />
+        </div>
+      </section>
+    )}
+
+    {children.length > 0 && (
+      <section id="cases" class="block" aria-labelledby="cases-title">
+        <h2 id="cases-title" class="block-title">
+          개별 프로젝트
+        </h2>
+        {caseGroups.map((group) => (
+          <>
+            <h3 class="cases-group">
+              {group.title} <span>{group.items.length}건</span>
+            </h3>
+            <ol class="cases" role="list">
+              {group.items.map((child) => {
+                const c = child.data;
+                const childPeriod = formatPeriod(c.period);
+                return (
+                  <li class="case">
+                    <div class="case-main">
+                      <h4 class="case-title">
+                        {c.detail ? <a href={projectUrl(child.id)}>{c.title}</a> : c.title}
+                      </h4>
+                      <p class="case-subtitle">{c.subtitle}</p>
+                      {c.highlights.length > 0 && (
+                        <ul class="plain-list case-points" role="list">
+                          {c.highlights.map((point) => (
+                            <li>{point}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                    <div class="case-meta">
+                      <p class="case-facts">
+                        {childPeriod && <span>{childPeriod}</span>}
+                        <span>{statusLabels[c.status]}</span>
+                      </p>
+                      <p class="case-links">
+                        {c.detail && (
+                          <a href={projectUrl(child.id)}>
+                            상세<span class="visually-hidden">: {c.title}</span>
+                          </a>
+                        )}
+                        {c.links.github && (
+                          <a href={c.links.github}>
+                            코드<span class="visually-hidden">: {c.title}</span>
+                          </a>
+                        )}
+                        {c.links.demo && (
+                          <a href={c.links.demo}>
+                            데모<span class="visually-hidden">: {c.title}</span>
+                          </a>
+                        )}
+                        {c.visibility === 'private' && !c.links.github && (
+                          <span class="case-private">코드 비공개</span>
+                        )}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </>
+        ))}
+      </section>
+    )}
+
+    {d.architecture && (
+      <section id="architecture" class="block" aria-labelledby="architecture-title">
+        <h2 id="architecture-title" class="block-title">
+          구조
+        </h2>
+        <ArchitectureFlow {...d.architecture} />
+      </section>
+    )}
+
+    {d.implementation.length > 0 && (
+      <section id="implementation" class="block" aria-labelledby="implementation-title">
+        <h2 id="implementation-title" class="block-title">
+          핵심 구현
+        </h2>
+        <ol class="claims" role="list">
+          {d.implementation.map((item) => (
+            <li class="claim">
+              <div class="claim-body">
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </div>
+              <EvidenceLinks items={item.evidence} />
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    {d.technicalDecisions.length > 0 && (
+      <section id="decisions" class="block" aria-labelledby="decisions-title">
+        <h2 id="decisions-title" class="block-title">
+          기술 선택 이유
+        </h2>
+        <ol class="claims" role="list">
+          {d.technicalDecisions.map((item) => (
+            <li class="claim">
+              <div class="claim-body">
+                <h3>{item.decision}</h3>
+                <p>{item.reason}</p>
+              </div>
+              <EvidenceLinks items={item.evidence} />
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    {d.challenges.length > 0 && (
+      <section id="challenges" class="block" aria-labelledby="challenges-title">
+        <h2 id="challenges-title" class="block-title">
+          문제 해결 과정
+        </h2>
+        <ol class="claims" role="list">
+          {d.challenges.map((item) => (
+            <li class="claim">
+              <dl class="claim-body pst">
+                <div>
+                  <dt>문제</dt>
+                  <dd>{item.problem}</dd>
+                </div>
+                <div>
+                  <dt>해결</dt>
+                  <dd>{item.solution}</dd>
+                </div>
+                {item.result && (
+                  <div>
+                    <dt>결과</dt>
+                    <dd>{item.result}</dd>
+                  </div>
+                )}
+              </dl>
+              <EvidenceLinks items={item.evidence} />
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    {(d.evaluation.length > 0 || d.award) && (
+      <section id="evaluation" class="block" aria-labelledby="evaluation-title">
+        <h2 id="evaluation-title" class="block-title">
+          검증과 결과
+        </h2>
+        {d.award && (
+          <div class="claim">
+            <p class="claim-body award">
+              <Icon name="award" />
+              <span>
+                <strong>{d.award.title}</strong>
+                {d.award.event}
+              </span>
+            </p>
+            <EvidenceLinks items={d.award.evidence} />
+          </div>
+        )}
+        <ol class="claims" role="list">
+          {d.evaluation.map((item) => (
+            <li class="claim">
+              <div class="claim-body metric">
+                <p class="metric-name">{item.metric}</p>
+                <p class="metric-value">{item.value}</p>
+                <p class="metric-context">{item.context}</p>
+                {item.caveat && <p class="metric-caveat">{item.caveat}</p>}
+              </div>
+              <EvidenceLinks items={item.evidence} />
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+
+    {d.limitations.length > 0 && (
+      <section id="limitations" class="block" aria-labelledby="limitations-title">
+        <h2 id="limitations-title" class="block-title">
+          한계와 남은 과제
+        </h2>
+        <ul class="plain-list limitations" role="list">
+          {d.limitations.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {d.images.length > 0 && (
+      <section class="block" aria-label="관련 사진">
+        <div class="gallery">
+          {d.images.map((img) => (
+            <figure>
+              <Picture
+                src={img.src}
+                alt={img.alt}
+                formats={['avif', 'webp']}
+                widths={[480, 800]}
+                sizes="(max-width: 48rem) 100vw, 480px"
+              />
+              {img.caption && <figcaption>{img.caption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {next.id !== project.id && (
+      <nav class="next" aria-label="다른 프로젝트">
+        <p>다음 프로젝트</p>
+        <a href={projectUrl(next.id)}>
+          <span class="next-title">{next.data.title}</span>
+          <span class="next-subtitle">{next.data.subtitle}</span>
+        </a>
+      </nav>
+    )}
+  </article>
+</BaseLayout>
+
+<style>
+  .detail {
+    padding-bottom: var(--space-6);
+  }
+
+  .breadcrumb {
+    padding-top: var(--space-5);
+    font-size: var(--fs-sm);
+  }
+
+  .breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--ink-2);
+    text-decoration: none;
+    min-height: 2.75rem;
+  }
+
+  .breadcrumb a:hover {
+    color: var(--ink);
+  }
+
+  .breadcrumb :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .detail-head {
+    padding-block: var(--space-5) var(--space-6);
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .detail-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .tag--featured {
+    border-color: transparent;
+    background: var(--marker);
+    color: var(--marker-ink);
+  }
+
+  .tag--link {
+    text-decoration: none;
+  }
+
+  .tag--link:hover {
+    border-color: var(--ink);
+  }
+
+  /* 상위 프로젝트 페이지의 개별 사례 목록 */
+  .cases-group {
+    margin: var(--space-6) 0 var(--space-3);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .cases-group:first-of-type {
+    margin-top: 0;
+  }
+
+  .cases-group span {
+    font-weight: 400;
+  }
+
+  .cases {
+    margin: 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .case {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 14rem;
+    gap: var(--space-3) var(--space-6);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .case-title {
+    font-size: var(--fs-md);
+    letter-spacing: -0.02em;
+  }
+
+  .case-title a {
+    text-decoration-color: var(--rule-strong);
+  }
+
+  .case-subtitle {
+    margin-top: var(--space-1);
+    color: var(--ink-2);
+    max-width: var(--measure);
+  }
+
+  .case-points {
+    margin-top: var(--space-2);
+    font-size: var(--fs-sm);
+    max-width: var(--measure);
+  }
+
+  .case-meta {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    font-size: var(--fs-sm);
+  }
+
+  .case-facts,
+  .case-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+  }
+
+  .case-facts,
+  .case-private {
+    color: var(--ink-3);
+  }
+
+  .case-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.75rem;
+  }
+
+  .detail-title {
+    margin-top: var(--space-4);
+    font-size: var(--fs-2xl);
+    letter-spacing: -0.045em;
+    line-height: 1.1;
+  }
+
+  .detail-subtitle {
+    margin-top: var(--space-3);
+    font-size: var(--fs-lg);
+    line-height: 1.45;
+    color: var(--ink-2);
+    max-width: 40ch;
+    letter-spacing: -0.02em;
+  }
+
+  .detail-meta {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4) var(--space-5);
+    margin-top: var(--space-6);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule);
+    font-size: var(--fs-sm);
+  }
+
+  .detail-meta dt {
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+  }
+
+  .detail-meta dd {
+    line-height: 1.55;
+  }
+
+  .detail-meta small {
+    display: block;
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+  }
+
+  .detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+  }
+
+  .detail-private {
+    font-size: var(--fs-sm);
+    color: var(--ink-3);
+  }
+
+  .toc {
+    margin-top: var(--space-5);
+    font-size: var(--fs-sm);
+  }
+
+  .toc ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+    margin: 0;
+  }
+
+  .toc a {
+    display: inline-block;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    text-decoration: none;
+    color: var(--ink-2);
+  }
+
+  .toc a:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  /* 본문 블록 */
+  .block {
+    padding-block: var(--space-7) 0;
+  }
+
+  .block-title {
+    font-size: var(--fs-xl);
+    margin-bottom: var(--space-5);
+  }
+
+  .claims {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  /* 주장(왼쪽)과 근거(오른쪽 여백)를 한 줄에 둔다 */
+  .claim {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    gap: var(--space-4) var(--space-7);
+    align-items: start;
+  }
+
+  .claims .claim {
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .claim-body {
+    max-width: var(--measure);
+  }
+
+  .claim-body h3 {
+    font-size: var(--fs-md);
+    margin-bottom: var(--space-2);
+    letter-spacing: -0.02em;
+  }
+
+  .claim-body p + p {
+    margin-top: var(--space-3);
+  }
+
+  /* <Content />가 렌더링한 Markdown 요소에도 적용되도록 :global을 쓴다 */
+  .prose h3,
+  .prose :global(h3) {
+    margin-top: var(--space-5);
+    margin-bottom: var(--space-2);
+  }
+
+  .prose :global(p + p) {
+    margin-top: var(--space-3);
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) {
+    display: grid;
+    gap: var(--space-1);
+    margin: var(--space-2) 0 0;
+    padding-left: var(--space-5);
+  }
+
+  .contrib {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .contrib h3 {
+    font-size: var(--fs-sm);
+    color: var(--ink-3);
+    font-weight: 600;
+    margin-bottom: var(--space-2);
+  }
+
+  .check-list,
+  .plain-list {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .check-list li,
+  .plain-list li {
+    position: relative;
+    padding-left: var(--space-5);
+    line-height: 1.6;
+  }
+
+  .check-list li::before {
+    content: '';
+    position: absolute;
+    left: 0.15rem;
+    top: 0.4em;
+    width: 0.55rem;
+    height: 0.9rem;
+    border-right: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    transform: rotate(40deg) scale(0.75);
+  }
+
+  .plain-list li::before {
+    content: '';
+    position: absolute;
+    left: 0.2rem;
+    top: 0.8em;
+    width: 0.55rem;
+    height: 1.5px;
+    background: var(--ink-3);
+  }
+
+  .plain-list {
+    color: var(--ink-2);
+  }
+
+  .ai-note {
+    margin-top: var(--space-5);
+    padding: var(--space-3) var(--space-4);
+    background: var(--surface);
+    border-radius: var(--radius-s);
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+  }
+
+  .ai-note strong {
+    display: block;
+    color: var(--ink);
+    margin-bottom: var(--space-1);
+  }
+
+  .pst {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .pst > div {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .pst dt {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--ink-3);
+    padding-top: 0.15em;
+  }
+
+  .pst > div:last-child dd {
+    color: var(--ink);
+  }
+
+  .award {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    padding-bottom: var(--space-5);
+  }
+
+  .award :global(svg) {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: 0.15rem;
+  }
+
+  .award strong {
+    display: block;
+    font-size: var(--fs-md);
+  }
+
+  .award span {
+    color: var(--ink-2);
+  }
+
+  .metric-name {
+    font-size: var(--fs-sm);
+    color: var(--ink-3);
+  }
+
+  .metric-value {
+    margin-top: var(--space-1) !important;
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .metric-context {
+    margin-top: var(--space-2) !important;
+    color: var(--ink-2);
+  }
+
+  .metric-caveat {
+    margin-top: var(--space-2) !important;
+    font-size: var(--fs-sm);
+    color: var(--ink-3);
+  }
+
+  .limitations {
+    max-width: var(--measure);
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: var(--space-5);
+  }
+
+  .gallery figure {
+    margin: 0;
+  }
+
+  .gallery :global(img) {
+    width: 100%;
+    border-radius: var(--radius-s);
+  }
+
+  .gallery figcaption {
+    margin-top: var(--space-2);
+    font-size: var(--fs-sm);
+    color: var(--ink-3);
+  }
+
+  .next {
+    margin-top: var(--space-8);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .next p {
+    font-size: var(--fs-sm);
+    color: var(--ink-3);
+  }
+
+  .next a {
+    display: grid;
+    gap: var(--space-1);
+    margin-top: var(--space-2);
+    text-decoration: none;
+  }
+
+  .next-title {
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .next a:hover .next-title {
+    text-decoration: underline;
+  }
+
+  .next-subtitle {
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 64rem) {
+    .detail-meta {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .claim {
+      grid-template-columns: 1fr;
+      gap: var(--space-3);
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .detail-meta,
+    .contrib,
+    .case {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media print {
+    .breadcrumb,
+    .toc,
+    .detail-actions,
+    .next {
+      display: none;
+    }
+
+    .claim {
+      grid-template-columns: minmax(0, 1fr) 55mm;
+    }
+  }
+</style>

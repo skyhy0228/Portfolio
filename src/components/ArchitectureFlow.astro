@@ -1,0 +1,160 @@
+---
+// 시스템 구조를 데이터로 받아 단계별 흐름으로 그린다.
+// 같은 데이터를 PDF 제작 때도 재사용할 수 있도록 이미지가 아닌 HTML 목록으로 렌더링한다.
+interface Props {
+  caption: string;
+  stages: { title: string; items: string[] }[];
+  note?: string;
+}
+
+const { caption, stages, note } = Astro.props;
+---
+
+<figure class="flow">
+  <ol class="flow-stages" role="list" style={`--stage-count: ${stages.length}`}>
+    {stages.map((stage, index) => (
+      <li class="flow-stage">
+        <p class="flow-step">
+          <span class="visually-hidden">단계 </span>
+          {index + 1}
+        </p>
+        <h3 class="flow-title">{stage.title}</h3>
+        <ul role="list">
+          {stage.items.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </li>
+    ))}
+  </ol>
+  <figcaption>
+    {caption}
+    {note && <span class="flow-note">{note}</span>}
+  </figcaption>
+</figure>
+
+<style>
+  .flow {
+    margin: 0;
+  }
+
+  .flow-stages {
+    display: grid;
+    grid-template-columns: repeat(var(--stage-count), minmax(0, 1fr));
+    gap: var(--space-5);
+    margin: 0;
+    counter-reset: stage;
+  }
+
+  .flow-stage {
+    position: relative;
+    padding: var(--space-4);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-m);
+    font-size: var(--fs-sm);
+    line-height: 1.55;
+  }
+
+  /* 단계 사이 화살표: 데이터가 실제로 흐르는 방향 */
+  .flow-stage:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: calc(-1 * var(--space-5));
+    width: var(--space-5);
+    height: 0;
+    border-top: 1.5px solid var(--rule-strong);
+  }
+
+  .flow-stage:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: calc(50% - 4px);
+    right: calc(-1 * var(--space-5) + 1px);
+    width: 0;
+    height: 0;
+    border-left: 6px solid var(--rule-strong);
+    border-top: 4.5px solid transparent;
+    border-bottom: 4.5px solid transparent;
+    z-index: 1;
+  }
+
+  .flow-step {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+  }
+
+  .flow-title {
+    margin: var(--space-1) 0 var(--space-2);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .flow-stage ul {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .flow-stage li {
+    padding-left: var(--space-3);
+    position: relative;
+  }
+
+  .flow-stage li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.7em;
+    width: 4px;
+    height: 4px;
+    background: var(--ink-3);
+    border-radius: 50%;
+  }
+
+  figcaption {
+    display: grid;
+    gap: var(--space-1);
+    margin-top: var(--space-4);
+    font-size: var(--fs-sm);
+    color: var(--ink-3);
+  }
+
+  .flow-note {
+    color: var(--ink-2);
+  }
+
+  /* 좁은 화면: 세로 흐름 */
+  @media (max-width: 64rem) {
+    .flow-stages {
+      grid-template-columns: 1fr;
+      gap: var(--space-5);
+    }
+
+    .flow-stage:not(:last-child)::after {
+      top: auto;
+      bottom: calc(-1 * var(--space-5));
+      left: var(--space-6);
+      right: auto;
+      width: 0;
+      height: var(--space-5);
+      border-top: 0;
+      border-left: 1.5px solid var(--rule-strong);
+    }
+
+    .flow-stage:not(:last-child)::before {
+      top: auto;
+      bottom: calc(-1 * var(--space-5) + 1px);
+      left: calc(var(--space-6) - 4px);
+      right: auto;
+      border-left: 4.5px solid transparent;
+      border-right: 4.5px solid transparent;
+      border-top: 6px solid var(--rule-strong);
+      border-bottom: 0;
+    }
+  }
+</style>

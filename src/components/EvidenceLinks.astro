@@ -1,0 +1,115 @@
+---
+// 주장 옆에 붙는 근거 목록. 링크가 있는 근거(커밋, 코드, 문서)는 원문으로 연결하고,
+// 공개 링크가 없는 근거(논문 원고, 사진, 증서)는 종류만 표시한다.
+import { evidenceKindLabels } from '../lib/site';
+
+interface Evidence {
+  label: string;
+  kind: string;
+  url?: string;
+}
+
+interface Props {
+  items: Evidence[];
+  /** 'rail': 문단 오른쪽 여백용, 'inline': 본문 아래 한 줄 */
+  variant?: 'rail' | 'inline';
+  title?: string;
+}
+
+const { items, variant = 'rail', title = '근거' } = Astro.props;
+const codeLike = new Set(['commit', 'code', 'test']);
+// 커밋 해시·파일 경로처럼 코드 식별자인 라벨에만 고정폭 글꼴을 쓴다 (한글 설명은 제외).
+const isMono = (item: Evidence) => codeLike.has(item.kind) && !/[가-힣]/.test(item.label);
+---
+
+{items.length > 0 && (
+  <div class:list={['evidence', `evidence--${variant}`]}>
+    <p class="evidence-title">{title}</p>
+    <ul role="list">
+      {items.map((item) => (
+        <li>
+          <span class="evidence-kind">{evidenceKindLabels[item.kind] ?? item.kind}</span>
+          {item.url ? (
+            <a
+              class:list={['evidence-label', { mono: isMono(item) }]}
+              href={item.url}
+              rel="noopener"
+            >
+              {item.label}
+            </a>
+          ) : (
+            <span class="evidence-label">{item.label}</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+)}
+
+<style>
+  .evidence {
+    font-size: var(--fs-xs);
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  .evidence-title {
+    display: inline-block;
+    margin-bottom: var(--space-1);
+    padding-inline: 0.2em;
+    background: var(--marker);
+    color: var(--marker-ink);
+    font-weight: 600;
+  }
+
+  .evidence ul {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+  }
+
+  .evidence li {
+    display: flex;
+    gap: var(--space-2);
+    align-items: baseline;
+    min-width: 0;
+  }
+
+  .evidence-kind {
+    flex: none;
+    color: var(--ink-3);
+  }
+
+  .evidence-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+  }
+
+  /* 터치 영역 최소 24px (WCAG 2.2 Target Size) */
+  a.evidence-label {
+    display: inline-block;
+    padding-block: 0.2rem;
+    min-height: 24px;
+  }
+
+  .evidence-label:not(.mono) {
+    word-break: keep-all;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 0.95em;
+  }
+
+  .evidence--rail {
+    padding-left: var(--space-3);
+    border-left: 2px solid var(--marker);
+  }
+
+  .evidence--inline ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+  }
+</style>

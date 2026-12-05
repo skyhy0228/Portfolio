@@ -1,0 +1,242 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { profile } from '../../data/profile';
+import { authorPositionLabel, formatPeriod, formatTeam, projectUrl } from '../../lib/site';
+
+interface Props {
+  publications: CollectionEntry<'publications'>[];
+  /** 분류가 '연구'인 프로젝트 */
+  researchProjects: CollectionEntry<'projects'>[];
+  /** 상세 페이지가 있는 프로젝트 id 목록 */
+  detailIds: string[];
+}
+
+const { publications, researchProjects, detailIds } = Astro.props;
+---
+
+<section id="research" class="section" aria-labelledby="research-title">
+  <div class="container research">
+    <div class="section-head">
+      <h2 id="research-title" class="section-title">
+        연구와 논문
+      </h2>
+      <p class="section-lead">
+        {profile.lab.name} {profile.lab.role}으로 {profile.lab.duration} 동안 공사현장 Scene Graph와
+        코레일 시계열 예측 연구에 참여했습니다. ROS2 강화학습 시뮬레이션 연구는 제1저자로 학술대회에
+        발표했습니다. 논문 저자 수와 연구에 참여한 학생 수는 따로 적었습니다.
+      </p>
+    </div>
+
+    <div class="research-grid">
+      <div>
+        <h3 class="sub-title">연구 프로젝트</h3>
+        <ol class="study-list" role="list">
+          {researchProjects.map((project) => {
+            const d = project.data;
+            const period = formatPeriod(d.period);
+            const hasDetail = detailIds.includes(project.id);
+            return (
+              <li class="study">
+                <h4 class="study-title">
+                  {hasDetail ? <a href={projectUrl(project.id)}>{d.title}</a> : d.title}
+                </h4>
+                <p class="study-facts">
+                  {period && <span>{period}</span>}
+                  <span>{formatTeam(d.team)}</span>
+                </p>
+                <p class="study-role">{d.role}</p>
+                {d.contribution && (
+                  <ul class="study-tasks" role="list" aria-label="맡은 일">
+                    {d.contribution.mine.map((task) => (
+                      <li>{task}</li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+
+      <div>
+        <h3 class="sub-title">논문</h3>
+        <ol class="pub-list" role="list">
+          {publications.map((pub) => {
+            const d = pub.data;
+            const hasDetail = d.project && detailIds.includes(d.project);
+            return (
+              <li class="pub">
+                <p class="pub-role">
+                  <span class="tag">{authorPositionLabel(d.selfIndex)}</span>
+                  {d.year && <span class="pub-year">{d.year}</span>}
+                </p>
+                <h4 class="pub-title" lang={/[가-힣]/.test(d.title) ? 'ko' : 'en'}>
+                  {hasDetail ? <a href={projectUrl(d.project!)}>{d.title}</a> : d.title}
+                </h4>
+                <p class="pub-authors">
+                  {d.authors.map((author, i) => (
+                    <>
+                      {i > 0 && ', '}
+                      {i === d.selfIndex ? <strong>{author}</strong> : author}
+                      {i === d.correspondingIndex && <span class="pub-corr"> (교신저자)</span>}
+                    </>
+                  ))}
+                </p>
+                {d.venue && (
+                  <p class="pub-venue">
+                    {d.venue}
+                    {d.status && <span>, {d.status}</span>}
+                  </p>
+                )}
+                {d.note && <p class="pub-note">{d.note}</p>}
+                <p class="pub-summary">{d.summary}</p>
+                {hasDetail && (
+                  <p class="pub-more">
+                    <a href={projectUrl(d.project!)}>
+                      연구 방법과 결과 보기<span class="visually-hidden">: {d.title}</span>
+                    </a>
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .research-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: var(--space-7);
+  }
+
+  .sub-title {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--ink-3);
+    margin-bottom: var(--space-3);
+  }
+
+  .study-list {
+    display: grid;
+    margin: 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .study {
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .study-title {
+    font-size: var(--fs-md);
+    line-height: 1.45;
+    letter-spacing: -0.015em;
+  }
+
+  .study-title a {
+    text-decoration-color: var(--rule-strong);
+  }
+
+  .study-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    font-size: var(--fs-sm);
+    color: var(--ink-3);
+  }
+
+  .study-role {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+
+  .study-tasks {
+    display: grid;
+    gap: var(--space-1);
+    margin: var(--space-1) 0 0;
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+  }
+
+  .study-tasks li {
+    padding-left: var(--space-3);
+    border-left: 2px solid var(--rule-strong);
+    line-height: 1.55;
+  }
+
+  .pub-list {
+    display: grid;
+    gap: var(--space-6);
+    margin: 0;
+  }
+
+  .pub {
+    display: grid;
+    gap: var(--space-2);
+    max-width: 46rem;
+  }
+
+  .pub-role {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+  }
+
+  .pub-title {
+    font-size: var(--fs-md);
+    line-height: 1.45;
+    letter-spacing: -0.015em;
+  }
+
+  .pub-title a {
+    text-decoration-color: var(--rule-strong);
+  }
+
+  .pub-authors {
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+  }
+
+  .pub-authors strong {
+    color: var(--ink);
+    font-weight: 600;
+    background: linear-gradient(transparent 62%, var(--marker) 62%);
+  }
+
+  .pub-corr {
+    color: var(--ink-3);
+  }
+
+  .pub-venue {
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+  }
+
+  .pub-note {
+    font-size: var(--fs-sm);
+    color: var(--ink-3);
+  }
+
+  .pub-summary {
+    color: var(--ink-2);
+  }
+
+  .pub-more {
+    font-size: var(--fs-sm);
+  }
+
+  @media (max-width: 56rem) {
+    .research-grid {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+  }
+</style>

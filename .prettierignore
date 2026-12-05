@@ -1,0 +1,8 @@
+dist/
+.astro/
+node_modules/
+image/
+internal/
+.playwright-mcp/
+package-lock.json
+*.md

@@ -1,0 +1,446 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Icon from '../Icon.astro';
+import {
+  categoryLabels,
+  categoryOrder,
+  formatPeriod,
+  formatTeam,
+  projectUrl,
+  statusLabels,
+} from '../../lib/site';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+
+const { projects } = Astro.props;
+
+const categories = categoryOrder
+  .map((key) => ({
+    key,
+    label: categoryLabels[key],
+    count: projects.filter((p) => p.data.category === key).length,
+  }))
+  .filter((c) => c.count > 0);
+
+// 두 개 이상의 프로젝트에서 쓴 기술만 필터 후보로 둔다 (선택지가 지나치게 길어지지 않게).
+const techCount = new Map<string, number>();
+for (const p of projects) {
+  for (const t of p.data.techStack) techCount.set(t, (techCount.get(t) ?? 0) + 1);
+}
+const techOptions = [...techCount.entries()]
+  .filter(([, n]) => n >= 2)
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko'))
+  .map(([name]) => name);
+
+const toKey = (s: string) => s.toLowerCase();
+const titleById = new Map(projects.map((p) => [p.id, p.data.shortTitle ?? p.data.title]));
+---
+
+<section id="projects" class="section" aria-labelledby="projects-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="projects-title" class="section-title">
+        전체 프로젝트
+      </h2>
+      <p class="section-lead">
+        AI·머신러닝, 연구, 바이브 코딩으로 나눴습니다. 바이브 코딩으로 만든 개별 서비스는 상위
+        프로젝트 아래에 묶었고, 각 사례에는 요구사항 정의, 에이전트 활용, 테스트와 검증을 어떻게
+        했는지 적었습니다.
+      </p>
+    </div>
+
+    <div class="explorer-controls" hidden data-explorer-controls>
+      <div class="filter-group" role="group" aria-label="분류 필터">
+        <button type="button" class="chip" aria-pressed="true" data-category="all">
+          전체 <span class="chip-count">{projects.length}</span>
+        </button>
+        {categories.map((c) => (
+          <button type="button" class="chip" aria-pressed="false" data-category={c.key}>
+            {c.label} <span class="chip-count">{c.count}</span>
+          </button>
+        ))}
+      </div>
+      <div class="filter-fields">
+        <label class="field">
+          <span>기술</span>
+          <select data-tech-filter>
+            <option value="">모든 기술</option>
+            {techOptions.map((t) => (
+              <option value={toKey(t)}>{t}</option>
+            ))}
+          </select>
+        </label>
+        <label class="field field--search">
+          <span>검색</span>
+          <input
+            type="search"
+            placeholder="프로젝트 이름, 내용, 기술"
+            data-search
+            autocomplete="off"
+          />
+        </label>
+      </div>
+    </div>
+
+    <p class="explorer-status" aria-live="polite" data-explorer-status></p>
+
+    <ul class="project-list" role="list" data-project-list>
+      {projects.map((project) => {
+        const d = project.data;
+        const period = formatPeriod(d.period);
+        const parentTitle = d.parent ? titleById.get(d.parent) : undefined;
+        const searchText = [
+          d.title,
+          d.subtitle,
+          d.summary,
+          d.role,
+          categoryLabels[d.category],
+          parentTitle ?? '',
+          ...d.techStack,
+        ]
+          .join(' ')
+          .toLowerCase();
+        return (
+          <li
+            class:list={['project-row', { 'project-row--child': parentTitle }]}
+            data-category={d.category}
+            data-tech={d.techStack.map(toKey).join('|')}
+            data-text={searchText}
+          >
+            <div class="row-main">
+              {parentTitle && <p class="row-parent">{parentTitle} 사례</p>}
+              <h3 class="row-title">
+                {d.detail ? <a href={projectUrl(project.id)}>{d.title}</a> : d.title}
+              </h3>
+              <p class="row-subtitle">{d.subtitle}</p>
+              {/* 대표 프로젝트는 위 섹션에서 자세히 소개하므로 요약을 반복하지 않는다 */}
+              {!d.featured && <p class="row-summary">{d.summary}</p>}
+              {d.contribution?.aiAssist && d.category === 'vibe-coding' && (
+                <p class="row-ai">
+                  <span>AI 활용 방식</span> {d.contribution.aiAssist}
+                </p>
+              )}
+              {d.techStack.length > 0 && (
+                <ul class="tech-list" aria-label="사용 기술">
+                  {d.techStack.map((t) => (
+                    <li>{t}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div class="row-meta">
+              <p class="row-tags">
+                {d.featured && <span class="tag tag--featured">대표</span>}
+                <span class="tag">{categoryLabels[d.category]}</span>
+                <span class="tag">{statusLabels[d.status]}</span>
+              </p>
+              <p class="row-facts">
+                {period && <span>{period}</span>}
+                <span>{formatTeam(d.team)}</span>
+              </p>
+              <p class="row-links">
+                {d.detail && (
+                  <a href={projectUrl(project.id)}>
+                    상세<span class="visually-hidden">: {d.title}</span>
+                  </a>
+                )}
+                {d.links.github && (
+                  <a href={d.links.github}>
+                    코드<span class="visually-hidden">: {d.title}</span>
+                  </a>
+                )}
+                {d.links.demo && (
+                  <a href={d.links.demo}>
+                    데모<span class="visually-hidden">: {d.title}</span>
+                    <Icon name="external" class="link-icon" />
+                  </a>
+                )}
+                {d.visibility === 'private' && !d.links.github && (
+                  <span class="row-private">코드 비공개</span>
+                )}
+              </p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+    <p class="explorer-empty" hidden data-explorer-empty>
+      조건에 맞는 프로젝트가 없습니다. 분류를 '전체'로 바꾸거나 검색어를 지워 보세요.
+    </p>
+  </div>
+</section>
+
+<style>
+  .explorer-controls {
+    display: grid;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.5rem;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    background: transparent;
+    font-size: var(--fs-sm);
+    cursor: pointer;
+  }
+
+  .chip:hover {
+    border-color: var(--ink);
+  }
+
+  .chip[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .chip-count {
+    font-size: var(--fs-xs);
+    opacity: 0.75;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .filter-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+  }
+
+  .field--search {
+    flex: 1 1 16rem;
+  }
+
+  .field select,
+  .field input {
+    min-height: 2.5rem;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-s);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--fs-sm);
+  }
+
+  .field input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .explorer-status {
+    margin-bottom: var(--space-3);
+    font-size: var(--fs-sm);
+    color: var(--ink-3);
+    min-height: 1.5em;
+  }
+
+  .project-list {
+    margin: 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .project-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(12rem, 16rem);
+    gap: var(--space-3) var(--space-6);
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .project-row[hidden] {
+    display: none;
+  }
+
+  /* 상위 프로젝트에 속한 사례: 들여 써서 묶음을 보여 준다 */
+  .project-row--child {
+    margin-left: var(--space-5);
+    padding-left: var(--space-4);
+    border-left: 2px solid var(--rule-strong);
+  }
+
+  .row-parent {
+    margin-bottom: var(--space-1);
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+  }
+
+  .row-title {
+    font-size: var(--fs-md);
+    letter-spacing: -0.02em;
+  }
+
+  .row-title a {
+    text-decoration-color: var(--rule-strong);
+  }
+
+  .row-subtitle {
+    margin-top: var(--space-1);
+    color: var(--ink-2);
+  }
+
+  .row-summary {
+    margin-top: var(--space-2);
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+    max-width: var(--measure);
+  }
+
+  .row-ai {
+    margin-top: var(--space-2);
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+    max-width: var(--measure);
+  }
+
+  .row-ai span {
+    font-weight: 600;
+    color: var(--ink);
+    margin-right: var(--space-1);
+  }
+
+  .project-row .tech-list {
+    margin-top: var(--space-2);
+    font-size: var(--fs-xs);
+  }
+
+  .row-meta {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    font-size: var(--fs-sm);
+  }
+
+  .row-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  .tag--featured {
+    border-color: transparent;
+    background: var(--marker);
+    color: var(--marker-ink);
+  }
+
+  .row-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    color: var(--ink-3);
+  }
+
+  .row-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+  }
+
+  .row-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    min-height: 1.75rem;
+  }
+
+  .row-links :global(.link-icon) {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+
+  .row-private {
+    color: var(--ink-3);
+  }
+
+  .explorer-empty {
+    padding-block: var(--space-6);
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 48rem) {
+    .project-row {
+      grid-template-columns: 1fr;
+    }
+
+    .project-row--child {
+      margin-left: var(--space-2);
+      padding-left: var(--space-3);
+    }
+
+    .row-meta {
+      order: -1;
+    }
+  }
+</style>
+
+<script>
+  const controls = document.querySelector<HTMLElement>('[data-explorer-controls]');
+  const list = document.querySelector<HTMLElement>('[data-project-list]');
+  const status = document.querySelector<HTMLElement>('[data-explorer-status]');
+  const empty = document.querySelector<HTMLElement>('[data-explorer-empty]');
+
+  if (controls && list && status && empty) {
+    controls.hidden = false;
+
+    const rows = [...list.querySelectorAll<HTMLElement>('.project-row')];
+    const chips = [...controls.querySelectorAll<HTMLButtonElement>('[data-category]')];
+    const techSelect = controls.querySelector<HTMLSelectElement>('[data-tech-filter]');
+    const search = controls.querySelector<HTMLInputElement>('[data-search]');
+
+    let category = 'all';
+
+    function apply() {
+      const tech = techSelect?.value ?? '';
+      const query = (search?.value ?? '').trim().toLowerCase();
+      let shown = 0;
+
+      for (const row of rows) {
+        const matchCategory = category === 'all' || row.dataset.category === category;
+        const matchTech = !tech || (row.dataset.tech ?? '').split('|').includes(tech);
+        const matchQuery = !query || (row.dataset.text ?? '').includes(query);
+        const visible = matchCategory && matchTech && matchQuery;
+        row.hidden = !visible;
+        if (visible) shown += 1;
+      }
+
+      empty!.hidden = shown > 0;
+      status!.textContent =
+        shown === rows.length
+          ? `프로젝트 ${rows.length}개`
+          : `프로젝트 ${rows.length}개 중 ${shown}개 표시`;
+    }
+
+    for (const chip of chips) {
+      chip.addEventListener('click', () => {
+        category = chip.dataset.category ?? 'all';
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        apply();
+      });
+    }
+
+    techSelect?.addEventListener('change', apply);
+    search?.addEventListener('input', apply);
+    apply();
+  }
+</script>

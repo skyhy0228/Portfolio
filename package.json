@@ -1,0 +1,37 @@
+{
+  "name": "hoyeol-portfolio",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "이호열 개발자 포트폴리오 (Astro 정적 사이트, GitHub Pages 배포)",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "images": "node scripts/prepare-images.mjs",
+    "verify": "npm run check && npm run lint && npm run format:check && npm run build"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.7",
+    "astro": "7.3.8"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@eslint/js": "10.0.1",
+    "@fontsource/ibm-plex-sans-kr": "5.3.0",
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "prettier-plugin-astro": "1.1.2",
+    "sharp": "0.35.6",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
+  }
+}

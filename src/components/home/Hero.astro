@@ -1,0 +1,151 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from '../Icon.astro';
+import portrait from '../../assets/profile/portrait.jpg';
+import { profile } from '../../data/profile';
+---
+
+<section class="hero container" aria-labelledby="hero-name">
+  <div class="hero-main">
+    <h1 id="hero-name" class="hero-name">
+      {profile.name}
+    </h1>
+    <p class="hero-tagline">{profile.tagline}</p>
+    <div class="hero-intro">
+      {profile.intro.map((paragraph) => (
+        <p>{paragraph}</p>
+      ))}
+    </div>
+
+    <dl class="hero-facts">
+      {profile.facts.map((fact) => (
+        <div>
+          <dt>{fact.label}</dt>
+          <dd>{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <div class="hero-actions">
+      <a class="button" href="#featured">
+        대표 프로젝트 보기
+      </a>
+      <a class="button button--quiet" href={profile.contact.github}>
+        <Icon name="github" />
+        GitHub
+      </a>
+      <a class="button button--quiet" href="#contact">
+        연락처
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-portrait">
+    <Picture
+      src={portrait}
+      alt={`${profile.name} 증명사진`}
+      formats={['avif', 'webp']}
+      widths={[240, 360, 540]}
+      sizes="(max-width: 64rem) 8rem, 17rem"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-7);
+    align-items: start;
+    padding-block: var(--space-8) var(--space-8);
+  }
+
+  .hero-name {
+    font-size: var(--fs-2xl);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+  }
+
+  .hero-tagline {
+    margin-top: var(--space-4);
+    font-size: var(--fs-lg);
+    line-height: 1.45;
+    letter-spacing: -0.025em;
+    max-width: 36ch;
+    text-wrap: balance;
+  }
+
+  .hero-intro {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+    max-width: var(--measure);
+    color: var(--ink-2);
+  }
+
+  .hero-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3) var(--space-5);
+    margin-top: var(--space-6);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule);
+    max-width: var(--measure);
+    font-size: var(--fs-sm);
+  }
+
+  .hero-facts dt {
+    color: var(--ink-3);
+    font-size: var(--fs-xs);
+  }
+
+  .hero-facts dd {
+    line-height: 1.5;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  /* 증명사진: 흰 배경 사진이 종이색 바탕과 섞이지 않도록 얇은 테두리로 경계를 준다 */
+  .hero-portrait {
+    width: 17rem;
+    margin-top: var(--space-2);
+  }
+
+  .hero-portrait :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 5 / 7;
+    object-fit: cover;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-m);
+  }
+
+  @media (max-width: 64rem) {
+    .hero {
+      grid-template-columns: 1fr;
+      gap: var(--space-5);
+      padding-block: var(--space-7);
+    }
+
+    .hero-portrait {
+      order: -1;
+      width: 8rem;
+      margin-top: 0;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .hero-facts {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

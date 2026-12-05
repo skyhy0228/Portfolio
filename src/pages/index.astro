@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/home/Hero.astro';
+import FeaturedProjects from '../components/home/FeaturedProjects.astro';
+import ResearchSection from '../components/home/ResearchSection.astro';
+import ProjectExplorer from '../components/home/ProjectExplorer.astro';
+import SkillsSection from '../components/home/SkillsSection.astro';
+import ActivitiesSection from '../components/home/ActivitiesSection.astro';
+import ContactSection from '../components/home/ContactSection.astro';
+import { sortProjects } from '../lib/site';
+
+const projects = sortProjects(await getCollection('projects'));
+const featured = projects
+  .filter((p) => p.data.featured)
+  .sort((a, b) => a.data.order - b.data.order);
+const publications = (await getCollection('publications')).sort(
+  (a, b) => (b.data.year ?? 0) - (a.data.year ?? 0) || a.data.selfIndex - b.data.selfIndex,
+);
+const activities = await getCollection('activities');
+const detailIds = projects.filter((p) => p.data.detail).map((p) => p.id);
+const researchProjects = projects.filter((p) => p.data.category === 'research');
+---
+
+<BaseLayout page="home">
+  <Hero />
+  <FeaturedProjects projects={featured} />
+  <ResearchSection
+    publications={publications}
+    researchProjects={researchProjects}
+    detailIds={detailIds}
+  />
+  <ProjectExplorer projects={projects} />
+  <SkillsSection projects={projects} />
+  <ActivitiesSection activities={activities} />
+  <ContactSection />
+</BaseLayout>
