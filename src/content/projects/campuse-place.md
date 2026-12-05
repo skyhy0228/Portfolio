@@ -13,7 +13,7 @@ team:
   type: team
   note: 같은 수업 팀원 3명의 프로젝트 데이터를 통합
 role: 요구사항 정리, 팀원 데이터 통합, AI 코딩 에이전트 활용 구현, 테스트 게이트 구성
-summary: 국립한국교통대학교 충주캠퍼스 학생들이 수업 1주차에 제출한 추천 데이터 317개 항목을 검색·필터·지도로 보여 주는 설치형 웹앱입니다. 팀원 세 명의 프로젝트 데이터를 한 서비스로 합쳤고, Claude Code와 함께 구현했습니다.
+summary: 국립한국교통대학교 충주캠퍼스 학생들이 수업 1주차에 제출한 추천 데이터 317개 항목을 검색·필터·지도로 보여 주는 설치형 웹앱입니다. 팀원 세 명의 프로젝트 데이터를 한 서비스로 합쳤고, Claude Code를 활용해 구현했습니다.
 problem: 학생들이 모은 정보는 엑셀 한 장과 팀원별 저장소 세 곳에 흩어져 있었고, 같은 장소도 저장소마다 이름과 표기가 달랐습니다. 원본을 훼손하지 않으면서 한 화면에서 검색할 수 있어야 했습니다.
 techStack:
   - React
@@ -60,7 +60,7 @@ implementation:
         kind: code
         url: https://github.com/skyhy0228/campuse_place/blob/27dc4d267d814fa4418325e91925ccd2d718e92d/scripts/lib/teams.mjs#L8-L66
   - title: 실제 서비스 없이 검증하는 E2E
-    body: 카카오 지도 SDK와 Supabase를 가짜로 바꿔 끼워, 실제 키와 네트워크 없이 화면 동작과 보내는 요청을 확인합니다. 접근성 검사는 밝은·어두운 화면과 언어별 화면에서 axe-core로 실행합니다.
+    body: 카카오 지도 SDK와 Supabase를 테스트용 가짜 객체로 바꿔, 실제 키와 네트워크 없이 화면 동작과 전송 요청을 확인합니다. 접근성 검사는 밝은·어두운 화면과 언어별 화면에서 axe-core로 실행합니다.
     evidence:
       - label: tests/e2e/helpers.mjs
         kind: test
@@ -70,7 +70,7 @@ implementation:
         url: https://github.com/skyhy0228/campuse_place/blob/27dc4d267d814fa4418325e91925ccd2d718e92d/.github/workflows/deploy.yml
 technicalDecisions:
   - decision: 팀원 데이터 중 일부는 가져오지 않음
-    reason: 자취방 시세는 민간 매물을 다시 게시하는 문제가 있었고, 학번과 이름만으로 로그인하는 방식은 비밀번호가 없어 다른 사람이 대신 들어갈 수 있었습니다. 둘 다 통합 대상에서 뺐습니다.
+    reason: 자취방 시세는 민간 매물 정보를 다시 게시하는 문제가 있었고, 학번과 이름만으로 로그인하는 방식은 비밀번호가 없어 다른 사람이 대신 로그인할 수 있었습니다. 그래서 두 기능은 통합 대상에서 제외했습니다.
     evidence:
       - label: README 팀원 작업 통합
         kind: doc
@@ -78,12 +78,12 @@ technicalDecisions:
 contribution:
   mine:
     - 서비스 요구사항 정리와 팀원 데이터 통합 규칙 설계
-    - 팀원 프로젝트(vanilla JS)를 React·TypeScript로 다시 구현
+    - 팀원 프로젝트(vanilla JS)를 React·TypeScript로 재구성 (Claude Code 활용)
     - 데이터 변환 파이프라인과 테스트 게이트가 있는 배포 구성
   team:
     - 팀원 세 명의 원본 프로젝트(캠퍼스 지도, 중국어 안내, 맛집 지도와 디자인)
     - 검색 중심 첫 화면 개편 커밋 1건
-  aiAssist: 저장소의 커밋 9개 모두에 Claude 공동 작성 기록이 있습니다. 요구사항과 통합 규칙을 정하고, 테스트와 화면 확인으로 결과를 검증하는 방식으로 진행했습니다.
+  aiAssist: Claude Code로 구현했습니다(커밋 9개 모두 Claude 공동 작성 기록). 요구사항과 데이터 통합 규칙을 정하고, 테스트와 화면 확인으로 결과를 검증했습니다.
   evidence:
     - label: 커밋 기록
       kind: repo
@@ -91,7 +91,7 @@ contribution:
 evaluation:
   - metric: 자동 테스트 규모
     value: 단위 44개, E2E 약 113개
-    context: 테스트 코드의 test() 수를 센 값입니다. 배포 워크플로가 두 테스트를 모두 통과해야 빌드·배포합니다.
+    context: 테스트 코드의 test() 개수를 센 값입니다. 배포 워크플로는 두 테스트를 모두 통과해야 빌드·배포합니다.
     caveat: 실제 Supabase의 행 수준 보안(RLS) 정책은 자동 테스트하지 않습니다.
     evidence:
       - label: tests/

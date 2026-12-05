@@ -8,7 +8,7 @@ status: prototype
 team:
   type: personal
 role: 기획, 요구사항 정의, AI 코딩 도구 활용 구현과 검증
-summary: 여러 게시판을 매일 확인하는 번거로움을 줄이기 위해, 학교 공지 게시판 네 곳에서 새 글만 골라 Gemini로 요약하고 카카오톡으로 알립니다. GitHub Actions로 정기 실행하고, 이미 알린 글은 다음 알림에서 제외합니다.
+summary: 여러 게시판을 매일 확인하는 번거로움을 줄이기 위해 만든 알림 서비스입니다. 학교 공지 게시판 네 곳에서 새 글만 골라 Gemini로 요약하고 카카오톡으로 알립니다. GitHub Actions로 정기 실행하고, 이미 알린 글은 다음 알림에서 제외합니다.
 techStack:
   - Gemini API
   - GitHub Actions

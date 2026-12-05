@@ -21,7 +21,7 @@ highlights:
 contribution:
   mine:
     - 문제 규칙 해석과 경계 조건 검증
-  aiAssist: 커밋에 Claude 공동 작성 기록이 있으며, 시험 자체가 AI에게 구현을 맡기고 결과를 검증하는 형식이었습니다.
+  aiAssist: AI에게 구현을 맡기고 결과를 검증하는 형식의 시험이었고, Claude Code로 구현했습니다(커밋의 공동 작성 기록).
 links:
   github: https://github.com/skyhy0228/vibe_mid_test2
 visibility: public

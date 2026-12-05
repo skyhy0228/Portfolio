@@ -10,7 +10,7 @@ status: completed
 team:
   type: personal
 role: 게임 규칙 정의, AI 코딩 에이전트 지시와 결과 검증
-summary: 칩 베팅, 인슈어런스, 더블다운, 최대 4핸드 스플릿을 지원하는 브라우저 블랙잭입니다. 게임 단계에 따라 가능한 버튼만 활성화해 중복 입력과 순서에 맞지 않는 행동을 막습니다.
+summary: 칩 베팅, 인슈어런스, 더블다운, 최대 4핸드 스플릿을 지원하는 브라우저 블랙잭입니다. 게임 단계에 따라 가능한 버튼만 활성화해 중복 입력과 순서에 맞지 않는 조작을 막습니다.
 techStack:
   - React
   - TypeScript
@@ -23,7 +23,7 @@ highlights:
 contribution:
   mine:
     - 게임 규칙과 화면 흐름 정의, 플레이 검증
-  aiAssist: 커밋 작성자가 모두 Codex이며, 한 저녁 동안 AI 에이전트와 함께 만들었습니다.
+  aiAssist: 코드는 Codex가 작성했습니다(커밋 작성자 모두 Codex). 게임 규칙과 화면 흐름을 정하고 직접 플레이하며 검증했습니다.
 links:
   github: https://github.com/skyhy0228/vibe_blackjack
   demo: https://skyhy0228.github.io/vibe_blackjack/

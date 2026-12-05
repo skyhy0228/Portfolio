@@ -11,14 +11,14 @@ period:
 status: completed
 team:
   type: personal
-role: 검수 절차 설계와 구현
+role: 검수 절차 설계, AI 코딩 도구를 활용한 구현
 summary: 굴착기 조종석에 작업자가 있는지를 사람이 이미지마다 예, 아니오, 판정 불가로 표시하는 도구입니다. 검수자가 모델 예측에 영향을 받지 않도록 예측값을 보여 주지 않고, 검수자별 결과를 CSV로 내보냅니다.
 techStack:
   - HTML
   - JavaScript
   - GitHub Pages
 highlights:
-  - 모델 결과를 숨기고 검수자별로 저장소를 분리해, 서로 독립적인 사람 기준 라벨을 모읍니다.
+  - 모델 예측을 숨기고 검수자별로 저장 공간을 분리해, 서로 독립적인 사람 기준 라벨을 모읍니다.
   - 단축키와 진행률 표시, 판정 근거 메모, CSV 내보내기를 지원합니다.
 links:
   github: https://github.com/skyhy0228/work_certify

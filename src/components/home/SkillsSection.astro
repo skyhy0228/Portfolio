@@ -28,7 +28,8 @@ for (const group of skillGroups) {
         기술
       </h2>
       <p class="section-lead">
-        숙련도 점수 대신, 각 기술을 실제로 사용한 프로젝트를 함께 적었습니다.
+        숙련도 점수 대신 각 기술을 사용한 프로젝트를 함께 적었습니다. 팀 프로젝트에서 사용 범위가
+        제한적이었거나 AI 에이전트가 주로 구현한 기술은 옆에 따로 표시했습니다.
       </p>
     </div>
 
@@ -39,7 +40,10 @@ for (const group of skillGroups) {
           <ul class="skill-list" role="list">
             {group.skills.map((skill) => (
               <li class="skill">
-                <span class="skill-name">{skill.name}</span>
+                <span class="skill-name">
+                  {skill.name}
+                  {skill.note && <small class="skill-note">{skill.note}</small>}
+                </span>
                 <span class="skill-projects">
                   {skill.projects.map((id, i) => {
                     const p = byId.get(id)!;
@@ -94,6 +98,14 @@ for (const group of skillGroups) {
   .skill-name {
     font-weight: 600;
     line-height: 1.5;
+  }
+
+  /* 사용 범위 표시: 팀원 담당이거나 AI 에이전트가 주로 구현한 경우 */
+  .skill-note {
+    display: block;
+    font-size: var(--fs-xs);
+    font-weight: 400;
+    color: var(--ink-3);
   }
 
   .skill-projects {

@@ -1,9 +1,10 @@
 // 기술 스택: 실제로 코드나 연구에서 사용한 기술만 넣고, 사용한 프로젝트 id와 연결한다.
 // 숙련도 점수나 그래프는 근거가 없으므로 쓰지 않는다.
+// note: 팀 프로젝트에서 사용 범위가 제한적이었거나 AI 에이전트가 주로 구현한 경우 그 범위를 적는다.
 
 export interface SkillGroup {
   title: string;
-  skills: { name: string; projects: string[] }[];
+  skills: { name: string; projects: string[]; note?: string }[];
 }
 
 export const skillGroups: SkillGroup[] = [
@@ -30,6 +31,7 @@ export const skillGroups: SkillGroup[] = [
           'vibe-blackjack',
           'portfolio',
         ],
+        note: 'AI 에이전트 구현, 설계·검증 담당',
       },
       {
         name: 'JavaScript',
@@ -54,25 +56,42 @@ export const skillGroups: SkillGroup[] = [
     title: '연구·데이터 분석',
     skills: [
       { name: '그래프 임베딩 (CompGCN), 클러스터링', projects: ['lvlm-scene-schema'] },
-      { name: 'LVLM 캡션 검증, Scene Graph', projects: ['lvlm-scene-schema'] },
+      { name: 'Scene Graph 데이터 분석', projects: ['lvlm-scene-schema'] },
+      { name: 'LVLM 관계 검증', projects: ['lvlm-scene-schema'], note: '연구팀 공동 수행' },
+      {
+        name: '라벨 일치도 분석 (Cohen·Fleiss κ)',
+        projects: ['lvlm-scene-schema'],
+        note: '연구팀 공동 수행',
+      },
       { name: 'Prophet 시계열 예측', projects: ['korail-forecasting'] },
-      { name: '강화 학습 환경·보상 함수 설계', projects: ['ros-rl-simulation'] },
-      { name: 'ROS2, Gazebo', projects: ['ros-rl-simulation'] },
+      { name: '강화학습 보상 함수 설계', projects: ['ros-rl-simulation'] },
+      {
+        name: 'ROS2, Gazebo',
+        projects: ['ros-rl-simulation'],
+        note: '환경 구성은 개발팀, 보상 함수 연동 담당',
+      },
       { name: '실험 설계와 교차 검증', projects: ['knut-halt'] },
-      { name: '라벨 일치도 분석 (Cohen·Fleiss κ)', projects: ['lvlm-scene-schema'] },
-      { name: 'Hugging Face Transformers 모델 서빙', projects: ['deepnews'] },
+      {
+        name: '모델 추론 API 연동 (Transformers)',
+        projects: ['deepnews'],
+        note: '모델 학습은 팀원 담당',
+      },
     ],
   },
   {
     title: '백엔드·데이터베이스',
     skills: [
       { name: 'FastAPI', projects: ['knut-halt', 'deepnews'] },
-      { name: 'Express', projects: ['assignment-submission'] },
       { name: 'PostgreSQL', projects: ['deepnews'] },
-      { name: 'Apache Airflow', projects: ['deepnews'] },
-      { name: 'Cloud Firestore, Security Rules', projects: ['event-reservation'] },
-      { name: 'SQLite', projects: ['assignment-submission'] },
-      { name: 'Supabase', projects: ['campuse-place'] },
+      { name: 'Apache Airflow', projects: ['deepnews'], note: '팀원이 만든 DAG를 수정' },
+      {
+        name: 'Cloud Firestore, Security Rules',
+        projects: ['event-reservation'],
+        note: 'AI 에이전트 구현, 설계·검증 담당',
+      },
+      { name: 'Express', projects: ['assignment-submission'], note: 'AI 에이전트 구현' },
+      { name: 'SQLite', projects: ['assignment-submission'], note: 'AI 에이전트 구현' },
+      { name: 'Supabase', projects: ['campuse-place'], note: 'AI 에이전트 구현' },
     ],
   },
   {

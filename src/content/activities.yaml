@@ -7,9 +7,9 @@
   sortKey: '2026-11'
   organization: 엘리스그룹 분과
   role: 팀장 (팀 KNUT HALT, 4명)
-  summary: AI 에이전트 가드레일 설계 및 평가 경진대회에서 4인 팀의 팀장으로 참가해 한국인공지능·소프트웨어산업협회장상을 받았습니다.
+  summary: AI 에이전트 가드레일 설계 및 평가 경진대회에 4인 팀의 팀장으로 참가해 한국인공지능·소프트웨어산업협회장상을 받았습니다.
   points:
-    - 교육자료 근거로 답하는 AI 튜터 전체를 개발하고, 팀원들과 답변 검증 가드레일 API를 함께 제출
+    - 교육자료에서 근거를 찾아 답변하는 AI 튜터 전체를 개발하고, 팀원들과 함께 답변 검증 가드레일 API를 제출
   images:
     - src: ../assets/activities/ai-bootcamp-award.jpg
       alt: ROUND UP 2026 무대에서 한국인공지능·소프트웨어산업협회장상, 엘리스그룹 분과라고 적힌 상패를 들고 선 팀원 네 명
@@ -25,9 +25,9 @@
   sortKey: '2026-10'
   organization: 국립한국교통대학교
   role: 회장
-  summary: 동아리 연합 학생자치기구를 이끌며 축제 체험 프로그램과 교내 행사를 운영했습니다. 행사에 필요한 예약·안내 사이트는 직접 만들어 운영했습니다.
+  summary: 동아리연합 학생자치기구를 이끌며 축제 체험 프로그램과 교내 행사를 운영했습니다. 행사에 필요한 예약·안내 사이트도 직접 만들어 운영했습니다.
   points:
-    - 축제 체험 '귀로'와 방탈출 체험 'MoonLight'의 예약 시스템을 개발하고 접수를 운영
+    - 축제 체험 '귀로'와 방탈출 체험 'MoonLight'의 예약 시스템을 만들어 실제 접수를 운영
     - 2026 청아제 PHANTASIA 방문객 안내 사이트 제작
   images:
     - src: ../assets/activities/student-council-donation.jpg
@@ -81,7 +81,7 @@
   kind: volunteer
   period: 2025.06.23 – 2025.07.08
   sortKey: '2025-06'
-  summary: 네팔 현지 학교에서 교육 봉사 활동에 참여했습니다.
+  summary: 네팔 현지 학교에서 교육 봉사에 참여했습니다.
   images:
     - src: ../assets/activities/nepal-volunteer.jpg
       alt: 네팔 학교 교실에서 봉사단 조끼를 입은 단원들이 태양계 그림 앞에 서서 종이컵 전화를 들고 수업을 진행하고, 학생들이 뒤에서 보는 모습

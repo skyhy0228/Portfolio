@@ -46,8 +46,8 @@ const titleById = new Map(projects.map((p) => [p.id, p.data.shortTitle ?? p.data
       </h2>
       <p class="section-lead">
         AI·머신러닝, 연구, 바이브 코딩으로 나눴습니다. 바이브 코딩으로 만든 개별 서비스는 상위
-        프로젝트 아래에 묶었고, 각 사례에는 요구사항 정의, 에이전트 활용, 테스트와 검증을 어떻게
-        했는지 적었습니다.
+        프로젝트 아래에 묶었고, 사례마다 요구사항 정의, AI 에이전트 활용, 테스트와 검증 방식을
+        적었습니다.
       </p>
     </div>
 
@@ -99,6 +99,7 @@ const titleById = new Map(projects.map((p) => [p.id, p.data.shortTitle ?? p.data
           categoryLabels[d.category],
           parentTitle ?? '',
           ...d.techStack,
+          ...d.highlights,
         ]
           .join(' ')
           .toLowerCase();

@@ -10,7 +10,7 @@ period:
 status: prototype
 team:
   type: personal
-role: 요구사항 정의, AI 코딩 도구 활용 구현, 검증
+role: 요구사항 정의, AI 코딩 도구를 활용한 구현과 검증
 summary: 학생이 과제 파일을 제출·재제출하면 버전별로 보관하고 지각 여부를 계산합니다. 교수자는 미제출자 확인, 점수·피드백 입력, 최종본 일괄 다운로드, 제출 현황 CSV 내보내기를 할 수 있습니다.
 techStack:
   - React
@@ -26,9 +26,9 @@ highlights:
 contribution:
   mine:
     - 수업 운영 흐름을 바탕으로 한 요구사항 정의와 기능 검증
-  aiAssist: 저장소 이름과 작업 경로가 바이브 코딩 작업임을 보여 주며, 한글 파일명 처리와 Docker 패키징 커밋 1건은 Codex가 작성했습니다.
+  aiAssist: AI 코딩 도구로 구현했습니다. 한글 파일명 처리와 Docker 패키징 커밋은 Codex가 작성했고, 요구사항 정의와 동작 검증은 직접 했습니다.
 limitations:
-  - 실제 수업에서 사용한 기록은 없고, 자동 테스트 대신 실행 중인 서버를 호출하는 스모크 스크립트만 있습니다.
+  - 실제 수업 운영 데이터는 없고, 자동 테스트 대신 실행 중인 서버를 호출하는 스모크 스크립트로 동작을 확인했습니다.
 links:
   github: https://github.com/skyhy0228/vibe_workcheck
 visibility: public
