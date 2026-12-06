@@ -1,0 +1,756 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArchitectureFlow from '../../components/ArchitectureFlow.astro';
+import Icon from '../../components/Icon.astro';
+import { PROPOSAL_STATUS, projectUrl, withBase } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const proposals = await getCollection('proposals');
+  return proposals.map((proposal) => ({ params: { id: proposal.id }, props: { proposal } }));
+}
+
+interface Props {
+  proposal: CollectionEntry<'proposals'>;
+}
+
+const { proposal } = Astro.props;
+const d = proposal.data;
+
+// 연결한 프로젝트 id가 없으면 빌드에서 바로 알 수 있게 한다.
+const projects = await getCollection('projects');
+const projectById = new Map(projects.map((p) => [p.id, p]));
+const connections = d.connections.map((c) => {
+  const project = projectById.get(c.project);
+  if (!project) throw new Error(`proposals/${proposal.id}: 알 수 없는 프로젝트 id '${c.project}'`);
+  return { ...c, project };
+});
+
+const researchedAt = d.researchedAt.replaceAll('-', '.');
+
+const toc = [
+  { id: 'glance', label: '한눈에 보기' },
+  { id: 'observed', label: '확인한 서비스' },
+  { id: 'hypotheses', label: '검증 가설' },
+  ...d.sections.map((s) => ({ id: s.id, label: s.title })),
+  { id: 'evaluation', label: '검증 계획' },
+  { id: 'connections', label: '경험과의 연결' },
+  { id: 'limitations', label: '제약과 한계' },
+];
+---
+
+<BaseLayout title={d.title} description={`${d.subtitle}. ${d.intro}`} page="detail">
+  <article class="proposal-page container">
+    <nav class="breadcrumb" aria-label="현재 위치">
+      <a href={withBase('#proposals')}>
+        <Icon name="arrow-left" />
+        입사 후 구현해 보고 싶은 기능
+      </a>
+    </nav>
+
+    <header class="head">
+      <p class="tags">
+        <span class="tag tag--draft">서비스 아이디어</span>
+        <span class="tag tag--draft">{PROPOSAL_STATUS}</span>
+      </p>
+      <h1 class="title">{d.title}</h1>
+      <p class="subtitle">{d.subtitle}</p>
+      <p class="intro">{d.intro}</p>
+      <p class="disclaimer">
+        입사 전에 공개된 서비스와 자료를 조사해 구상한 개인 아이디어입니다. 구현하거나 검증하지
+        않았으며, {d.target}의 내부 데이터와 시스템은 알지 못합니다.
+      </p>
+      <nav class="toc" aria-label="이 페이지의 내용">
+        <ol role="list">
+          {toc.map((item) => (
+            <li>
+              <a href={`#${item.id}`}>{item.label}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </header>
+
+    <section id="glance" class="block" aria-labelledby="glance-title">
+      <h2 id="glance-title" class="block-title">
+        한눈에 보는 제안
+      </h2>
+      <div class="glance">
+        <p class="glance-summary">{d.summary}</p>
+        <dl class="glance-meta">
+          <div>
+            <dt>대상 서비스</dt>
+            <dd>{d.target}</dd>
+          </div>
+          <div>
+            <dt>관련 분야</dt>
+            <dd>{d.fields.join(' / ')}</dd>
+          </div>
+          <div>
+            <dt>제안 목적</dt>
+            <dd>{d.purpose}</dd>
+          </div>
+          <div>
+            <dt>핵심 기능</dt>
+            <dd>{d.features.join(', ')}</dd>
+          </div>
+          <div>
+            <dt>구분</dt>
+            <dd>
+              {d.kind} / {PROPOSAL_STATUS}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="observed" class="block" aria-labelledby="observed-title">
+      <h2 id="observed-title" class="block-title">
+        기존 서비스에서 확인한 내용
+      </h2>
+      <p class="block-lead">
+        공개된 화면과 보도 자료로 확인한 기능입니다({researchedAt} 확인). 운영 중인 서비스라 이후
+        바뀔 수 있습니다.
+      </p>
+      <ul class="observed" role="list">
+        {d.observed.map((item) => (
+          <li class="observed-item">
+            <h3>{item.title}</h3>
+            <p>{item.body}</p>
+            <p class="source">
+              <span>출처</span>
+              <a href={item.source.url} rel="noopener">
+                {item.source.label}
+                <Icon name="external" class="link-icon" />
+              </a>
+            </p>
+          </li>
+        ))}
+      </ul>
+      <p class="focus">
+        <strong>이 제안의 초점</strong>
+        {d.difference}
+      </p>
+    </section>
+
+    <section id="hypotheses" class="block" aria-labelledby="hypotheses-title">
+      <h2 id="hypotheses-title" class="block-title">
+        개선 가능성과 검증 가설
+      </h2>
+      <p class="block-lead">{d.problem}</p>
+      <ol class="hypotheses" role="list">
+        {d.hypotheses.map((h, i) => (
+          <li>
+            <span class="hypothesis-no">가설 {i + 1}</span>
+            <p>{h}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    {d.sections.map((s) => (
+      <section id={s.id} class="block" aria-labelledby={`${s.id}-title`}>
+        <h2 id={`${s.id}-title`} class="block-title">
+          {s.title}
+        </h2>
+        {s.lead && <p class="block-lead">{s.lead}</p>}
+
+        {s.flow && (
+          <div class="flow-wrap">
+            <ArchitectureFlow {...s.flow} />
+          </div>
+        )}
+
+        {s.mock && (
+          <figure class="mock">
+            <div class="mock-screen">
+              <p class="mock-heading">{s.mock.heading}</p>
+              <dl class="mock-items">
+                {s.mock.items.map((item) => (
+                  <div>
+                    <dt>{item.title}</dt>
+                    <dd>{item.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <figcaption>{s.mock.caption}</figcaption>
+          </figure>
+        )}
+
+        {s.cards.length > 0 && (
+          <div class="cards-wrap">
+            {s.cardsTitle && <h3 class="sub-title">{s.cardsTitle}</h3>}
+            <ul class="cards" role="list">
+              {s.cards.map((card) => {
+                // 묶음 제목(h3)이 있으면 카드 제목은 한 단계 아래로 둔다.
+                const CardHeading = s.cardsTitle ? 'h4' : 'h3';
+                return (
+                  <li class="card">
+                    <CardHeading class="card-title">{card.title}</CardHeading>
+                    <p>{card.body}</p>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+
+        {s.list.length > 0 && (
+          <div class="list-wrap">
+            {s.listTitle && <h3 class="sub-title">{s.listTitle}</h3>}
+            <ul class="plain-list" role="list">
+              {s.list.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {s.callout && <p class="callout">{s.callout}</p>}
+      </section>
+    ))}
+
+    <section id="evaluation" class="block" aria-labelledby="evaluation-title">
+      <h2 id="evaluation-title" class="block-title">
+        평가와 효과 검증 계획
+      </h2>
+      <p class="focus">
+        <strong>검증 가설</strong>
+        {d.evaluation.hypothesis}
+      </p>
+      <div class="groups">
+        <div class="group">
+          <h3>기준 그룹</h3>
+          <p>{d.evaluation.control}</p>
+        </div>
+        <div class="group group--treatment">
+          <h3>실험 그룹</h3>
+          <p>{d.evaluation.treatment}</p>
+        </div>
+      </div>
+      <div class="metrics">
+        {d.evaluation.metrics.map((m) => (
+          <div>
+            <h3 class="sub-title">{m.group}</h3>
+            <ul class="plain-list" role="list">
+              {m.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <p class="callout">{d.evaluation.note}</p>
+    </section>
+
+    <section id="connections" class="block" aria-labelledby="connections-title">
+      <h2 id="connections-title" class="block-title">
+        기존 프로젝트 경험과의 연결
+      </h2>
+      <ol class="links" role="list">
+        {connections.map((c) => (
+          <li class="link-row">
+            <div class="link-project">
+              <span class="tag">{c.area}</span>
+              <a href={projectUrl(c.project.id)}>
+                {c.project.data.shortTitle ?? c.project.data.title}
+              </a>
+            </div>
+            <div class="link-cell">
+              <p class="link-label">해 본 일</p>
+              <p>{c.experience}</p>
+            </div>
+            <div class="link-cell link-cell--next">
+              <p class="link-label">이번 제안에서</p>
+              <p>{c.application}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section id="limitations" class="block" aria-labelledby="limitations-title">
+      <h2 id="limitations-title" class="block-title">
+        구현 시 고려할 제약과 한계
+      </h2>
+      <ul class="plain-list limitations" role="list">
+        {d.limitations.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .proposal-page {
+    padding-bottom: var(--space-8);
+  }
+
+  .breadcrumb {
+    padding-top: var(--space-5);
+    font-size: var(--fs-sm);
+  }
+
+  .breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    color: var(--ink);
+  }
+
+  .breadcrumb :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .head {
+    padding-block: var(--space-5) var(--space-6);
+    border-bottom: 2px dashed var(--rule-strong);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .tag--draft {
+    border-style: dashed;
+    color: var(--ink);
+  }
+
+  .title {
+    margin-top: var(--space-4);
+    font-size: var(--fs-2xl);
+    letter-spacing: -0.045em;
+    line-height: 1.15;
+    max-width: 22ch;
+    text-wrap: balance;
+  }
+
+  .subtitle {
+    margin-top: var(--space-3);
+    font-size: var(--fs-lg);
+    line-height: 1.45;
+    color: var(--ink-2);
+    max-width: 40ch;
+    letter-spacing: -0.02em;
+  }
+
+  .intro {
+    margin-top: var(--space-5);
+    max-width: var(--measure);
+  }
+
+  .disclaimer {
+    margin-top: var(--space-4);
+    max-width: var(--measure);
+    padding: var(--space-3) var(--space-4);
+    border: 1px dashed var(--rule-strong);
+    border-radius: var(--radius-s);
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+  }
+
+  .toc {
+    margin-top: var(--space-5);
+    font-size: var(--fs-sm);
+  }
+
+  .toc ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+    margin: 0;
+  }
+
+  .toc a {
+    display: inline-block;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .toc a:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .block {
+    padding-top: var(--space-7);
+  }
+
+  .block-title {
+    font-size: var(--fs-xl);
+    margin-bottom: var(--space-4);
+  }
+
+  .block-lead {
+    max-width: var(--measure);
+    color: var(--ink-2);
+    margin-bottom: var(--space-5);
+  }
+
+  .sub-title {
+    margin-bottom: var(--space-3);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  /* 한눈에 보기 */
+  .glance {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-5) var(--space-7);
+  }
+
+  .glance-summary {
+    font-size: var(--fs-md);
+    line-height: 1.65;
+    max-width: var(--measure);
+  }
+
+  .glance-meta {
+    margin: 0;
+    font-size: var(--fs-sm);
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .glance-meta > div {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .glance-meta dt {
+    color: var(--ink-3);
+  }
+
+  /* 확인한 서비스 */
+  .observed {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin: 0;
+  }
+
+  .observed-item {
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-m);
+  }
+
+  .observed-item h3 {
+    font-size: var(--fs-md);
+    letter-spacing: -0.02em;
+  }
+
+  .observed-item p {
+    margin-top: var(--space-2);
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+    line-height: 1.65;
+  }
+
+  .source {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .source span {
+    color: var(--ink-3);
+  }
+
+  .source a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 1.5rem;
+  }
+
+  .source :global(.link-icon) {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  .focus {
+    margin-top: var(--space-5);
+    max-width: var(--measure);
+    padding-left: var(--space-4);
+    border-left: 3px solid var(--marker);
+  }
+
+  .focus strong {
+    display: block;
+    margin-bottom: var(--space-1);
+  }
+
+  /* 가설 */
+  .hypotheses {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    max-width: var(--measure);
+  }
+
+  .hypotheses li {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .hypothesis-no {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .flow-wrap {
+    margin-bottom: var(--space-5);
+  }
+
+  /* 텍스트로 그린 가상 화면 */
+  .mock {
+    margin: 0 0 var(--space-5);
+    max-width: 30rem;
+  }
+
+  .mock-screen {
+    padding: var(--space-4);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-m);
+    background: var(--surface);
+  }
+
+  .mock-heading {
+    padding-bottom: var(--space-2);
+    margin-bottom: var(--space-2);
+    border-bottom: 1px solid var(--rule);
+    font-weight: 600;
+  }
+
+  .mock-items {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .mock-items dt {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+
+  .mock-items dd {
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+
+  .mock figcaption {
+    margin-top: var(--space-2);
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+  }
+
+  .cards-wrap,
+  .list-wrap {
+    margin-bottom: var(--space-5);
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .card {
+    padding: var(--space-4);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-s);
+  }
+
+  .card-title {
+    font-size: var(--fs-base);
+    letter-spacing: -0.01em;
+  }
+
+  .card p {
+    margin-top: var(--space-1);
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+    line-height: 1.6;
+  }
+
+  .plain-list {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    max-width: var(--measure);
+    color: var(--ink-2);
+  }
+
+  .plain-list li {
+    position: relative;
+    padding-left: var(--space-5);
+    line-height: 1.6;
+  }
+
+  .plain-list li::before {
+    content: '';
+    position: absolute;
+    left: 0.2rem;
+    top: 0.8em;
+    width: 0.55rem;
+    height: 1.5px;
+    background: var(--ink-3);
+  }
+
+  .callout {
+    max-width: var(--measure);
+    padding: var(--space-3) var(--space-4);
+    background: var(--surface);
+    border-radius: var(--radius-s);
+    font-size: var(--fs-sm);
+    color: var(--ink-2);
+    line-height: 1.65;
+  }
+
+  /* 검증 계획 */
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin: var(--space-5) 0;
+    max-width: 52rem;
+  }
+
+  .group {
+    padding: var(--space-4);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-m);
+  }
+
+  .group--treatment {
+    border-style: dashed;
+    border-color: var(--rule-strong);
+  }
+
+  .group h3 {
+    font-size: var(--fs-sm);
+    color: var(--ink-3);
+    font-weight: 600;
+  }
+
+  .group p {
+    margin-top: var(--space-1);
+  }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+    margin-bottom: var(--space-5);
+    max-width: 52rem;
+  }
+
+  /* 경험 연결: 프로젝트 → 해 본 일 → 이번 제안 */
+  .links {
+    margin: 0;
+    border-top: 1px solid var(--rule-strong);
+  }
+
+  .link-row {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-4) var(--space-6);
+    padding-block: var(--space-5);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .link-project {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+    justify-items: start;
+  }
+
+  .link-project a {
+    font-weight: 600;
+    text-decoration-color: var(--rule-strong);
+  }
+
+  .link-label {
+    margin-bottom: var(--space-1);
+    font-size: var(--fs-xs);
+    color: var(--ink-3);
+  }
+
+  .link-cell p:not(.link-label) {
+    font-size: var(--fs-sm);
+    line-height: 1.65;
+  }
+
+  .link-cell--next {
+    position: relative;
+  }
+
+  /* 해 본 일 → 이번 제안: 연결 방향 표시 */
+  .link-cell--next::before {
+    content: '→' / '';
+    position: absolute;
+    left: calc(-1 * var(--space-5));
+    top: 1.2rem;
+    color: var(--ink-3);
+  }
+
+  .limitations {
+    max-width: var(--measure);
+  }
+
+  @media (max-width: 64rem) {
+    .glance,
+    .observed {
+      grid-template-columns: 1fr;
+    }
+
+    .link-row {
+      grid-template-columns: 1fr;
+      gap: var(--space-3);
+    }
+
+    .link-cell--next::before {
+      content: none;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .groups,
+    .metrics {
+      grid-template-columns: 1fr;
+    }
+
+    .glance-meta > div,
+    .hypotheses li {
+      grid-template-columns: 1fr;
+      gap: var(--space-1);
+    }
+  }
+</style>

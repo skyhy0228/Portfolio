@@ -16,6 +16,14 @@ export function projectUrl(id: string): string {
   return withBase(`projects/${id}/`);
 }
 
+/** 입사 후 구현해 보고 싶은 기능(서비스 제안) 상세 페이지 */
+export function proposalUrl(id: string): string {
+  return withBase(`proposals/${id}/`);
+}
+
+/** 제안은 모두 미구현 아이디어다. 카드와 상세 페이지에서 같은 문구를 쓴다. */
+export const PROPOSAL_STATUS = '미구현 제안';
+
 export const categoryLabels: Record<Project['data']['category'], string> = {
   'ai-ml': 'AI·머신러닝',
   research: '연구',

@@ -5,6 +5,7 @@ import Hero from '../components/home/Hero.astro';
 import FeaturedProjects from '../components/home/FeaturedProjects.astro';
 import ResearchSection from '../components/home/ResearchSection.astro';
 import ProjectExplorer from '../components/home/ProjectExplorer.astro';
+import ProposalsSection from '../components/home/ProposalsSection.astro';
 import SkillsSection from '../components/home/SkillsSection.astro';
 import ActivitiesSection from '../components/home/ActivitiesSection.astro';
 import ContactSection from '../components/home/ContactSection.astro';
@@ -20,10 +21,12 @@ const publications = (await getCollection('publications')).sort(
 const activities = await getCollection('activities');
 const detailIds = projects.filter((p) => p.data.detail).map((p) => p.id);
 const researchProjects = projects.filter((p) => p.data.category === 'research');
+const proposals = (await getCollection('proposals')).sort((a, b) => a.data.order - b.data.order);
 ---
 
 <BaseLayout page="home">
   <Hero />
+  {proposals.length > 0 && <ProposalsSection proposals={proposals} />}
   <FeaturedProjects projects={featured} />
   <ResearchSection
     publications={publications}

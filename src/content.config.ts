@@ -192,4 +192,92 @@ const activities = defineCollection({
     }),
 });
 
-export const collections = { projects, publications, activities };
+/** ArchitectureFlow 컴포넌트로 그리는 단계 흐름 */
+const flow = z.object({
+  caption: z.string(),
+  stages: z.array(z.object({ title: z.string(), items: z.array(z.string()) })),
+  note: z.string().optional(),
+});
+
+/**
+ * 입사 후 구현해 보고 싶은 기능(서비스 제안).
+ * 개발한 프로젝트와 섞이지 않도록 별도 컬렉션으로 둔다. 모두 미구현 아이디어다.
+ * 외부 서비스에 대한 서술은 공개 자료로 확인한 것만 observed에 출처와 함께 적는다.
+ */
+const proposals = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/proposals' }),
+  schema: z.object({
+    title: z.string(),
+    subtitle: z.string(),
+    order: z.number().default(100),
+    /** 대상 서비스 */
+    target: z.string(),
+    /** 관련 분야 */
+    fields: z.array(z.string()),
+    /** 제안 목적 한 줄 */
+    purpose: z.string(),
+    /** 카드에 보여 줄 핵심 기능 */
+    features: z.array(z.string()),
+    /** 구분. 예: '개인 서비스 아이디어' */
+    kind: z.string(),
+    /** 카드용 요약 (2문장 이내) */
+    summary: z.string(),
+    /** 상세 페이지 첫 문장 */
+    intro: z.string(),
+    /** 기존 서비스와 구분되는 점 */
+    difference: z.string(),
+    /** 공개 자료를 확인한 시점 (YYYY-MM-DD) */
+    researchedAt: z.string(),
+    observed: z.array(
+      z.object({
+        title: z.string(),
+        body: z.string(),
+        source: z.object({ label: z.string(), url: z.url() }),
+      }),
+    ),
+    problem: z.string(),
+    hypotheses: z.array(z.string()),
+    /** 기능 설명 블록. 필요한 요소만 채운다. */
+    sections: z.array(
+      z.object({
+        id: z.string(),
+        title: z.string(),
+        lead: z.string().optional(),
+        flow: flow.optional(),
+        /** 텍스트로 그리는 가상 화면 (실제 작품명·이미지는 쓰지 않는다) */
+        mock: z
+          .object({
+            heading: z.string(),
+            caption: z.string(),
+            items: z.array(z.object({ title: z.string(), text: z.string() })),
+          })
+          .optional(),
+        cardsTitle: z.string().optional(),
+        cards: z.array(z.object({ title: z.string(), body: z.string() })).default([]),
+        listTitle: z.string().optional(),
+        list: z.array(z.string()).default([]),
+        /** 전제 조건이나 주의 사항 */
+        callout: z.string().optional(),
+      }),
+    ),
+    evaluation: z.object({
+      hypothesis: z.string(),
+      control: z.string(),
+      treatment: z.string(),
+      metrics: z.array(z.object({ group: z.string(), items: z.array(z.string()) })),
+      note: z.string(),
+    }),
+    /** 기존 프로젝트 경험과의 연결 (project는 projects 컬렉션 id) */
+    connections: z.array(
+      z.object({
+        project: z.string(),
+        area: z.string(),
+        experience: z.string(),
+        application: z.string(),
+      }),
+    ),
+    limitations: z.array(z.string()),
+  }),
+});
+
+export const collections = { projects, publications, activities, proposals };
