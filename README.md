@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | [AI 가드레일·교육용 튜터](https://skyhy0228.github.io/Portfolio/projects/knut-halt/) | 팀장 · 튜터 개발 | 교재 검색과 인용 검증을 구현했습니다. 공개 개발 세트 119문항에서 근거 섹션 Recall@1이 가장 높은 BM25(0.891)를 채택했습니다. |
 | [DeepNews](https://skyhy0228.github.io/Portfolio/projects/deepnews/) | 팀장 · 데이터 처리와 추천 | 한국어 뉴스 본문을 정제하고, 키워드의 TF-IDF 유사도와 독자의 관심 분야·열람 이력을 반영해 추천 순위를 정했습니다. |
-| [공사현장 Scene Graph 연구](https://skyhy0228.github.io/Portfolio/projects/lvlm-scene-schema/) | 제2저자 · 그래프 분석 | CompGCN으로 객체와 관계를 벡터로 표현하고, 텍스트·그래프·결합 표현으로 장면 유형을 구분할 수 있는지 비교했습니다. |
+| [공사현장 Scene Graph 연구](https://skyhy0228.github.io/Portfolio/projects/lvlm-scene-schema/) | 공동 제1저자 · 그래프 분석 | CompGCN으로 객체와 관계를 벡터로 표현하고, 텍스트·그래프·결합 표현으로 장면 유형을 구분할 수 있는지 비교했습니다. |
 
 연구실에서는 코레일 예매 데이터를 전처리하고 Prophet으로 시계열을 예측했습니다. ROS2 강화학습 시뮬레이션 연구에서는 로봇의 위치와 방향을 반영한 보상 함수를 설계하고 제1저자로 학술대회에서 발표했습니다.
 

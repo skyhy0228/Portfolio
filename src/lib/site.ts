@@ -39,10 +39,12 @@ export const statusLabels: Record<Project['data']['status'], string> = {
   discontinued: '중단',
 };
 
-/** 저자 순서 표기. 0 → '제1저자' */
-export function authorPositionLabel(index: number): string {
-  return `제${index + 1}저자`;
-}
+/** 공동 제1저자는 명단 순서와 관계없이 논문별 역할로 표시한다. */
+export const authorRoleLabels: Record<CollectionEntry<'publications'>['data']['role'], string> = {
+  'first-author': '제1저자',
+  'co-first-author': '공동 제1저자',
+  'co-author': '공동저자',
+};
 
 export const evidenceKindLabels: Record<string, string> = {
   commit: '커밋',

@@ -14,8 +14,8 @@ team:
   type: team
   size: 3
   note: 연구 참여 학생 3명. 논문 저자는 교신저자인 지도교수를 포함해 4명
-role: 그래프 임베딩·클러스터링 담당, 논문 제2저자
-outcome: 2026 한국인공지능학회(KAIA) 춘계학술대회 논문 게재·발표 (제2저자)
+role: 공동 제1저자, 그래프 임베딩·클러스터링 담당
+outcome: 2026 한국인공지능학회(KAIA) 춘계학술대회 논문 게재·발표
 summary: 공사현장 이미지 속 객체와 관계를 그래프 구조로 표현하고 분석한 연구입니다. 연구팀은 LVLM이 생성한 그래프형 캡션의 관계 주장(예를 들어 '작업자가 굴착기 가까이 있음')을 바운딩 박스, 마스크, 단안 깊이로 만든 시각 그래프와 대조해, 근거가 확인된 관계만 장면 스키마 구성에 사용했습니다. 저는 Scene Graph의 CompGCN 그래프 임베딩과 클러스터링을 맡았습니다.
 problem: 공사현장 이미지에 작업자와 굴착기가 함께 보인다고 해서 안전과 관련된 '가까이 있음' 관계가 성립하는 것은 아닙니다. LVLM이 생성한 캡션에는 실제 이미지에서 확인되지 않는 객체 간 관계가 포함될 수 있습니다. 이러한 관계를 검증 없이 활용하면 이후의 장면 스키마에도 부정확한 정보가 반영될 수 있습니다.
 techStack:
@@ -93,7 +93,7 @@ contribution:
     - CompGCN 기반 그래프 임베딩
     - 임베딩 벡터의 특성 분석, 유사도·거리 분석
     - 그래프 임베딩 기반 클러스터링과 군집 결과 비교·해석 (전역 클러스터링 결과는 논문 II.C절에 수록)
-    - 논문 제2저자로 참여
+    - 논문 공동 제1저자로 참여
   teamTitle: 연구팀이 함께 수행한 일
   team:
     - LVLM 기반 관계 주장 생성, 이미지와 캡션의 관계 비교
@@ -152,6 +152,6 @@ evidence:
 
 ### 논문 정보
 
-이 연구는 2026 한국인공지능학회(KAIA) 춘계학술대회에 「Visual-Evidence Validation of LVLM Relation Claims for Provisional Scene Schema Induction in Construction-Site Images」로 게재·발표되었습니다. 저자는 Taegyum Kim, Hoyeol Lee(제2저자), Aeeun Son, Seokil Song(교신저자, 지도교수)입니다. 연구에 참여한 학생은 3명이고, 논문 저자는 지도교수를 포함해 4명입니다.
+이 연구는 2026 한국인공지능학회(KAIA) 춘계학술대회에 「Visual-Evidence Validation of LVLM Relation Claims for Provisional Scene Schema Induction in Construction-Site Images」로 게재·발표되었습니다. 저자는 Taegyum Kim, Hoyeol Lee(공동 제1저자), Aeeun Son, Seokil Song(교신저자, 지도교수)입니다. 연구에 참여한 학생은 3명이고, 논문 저자는 지도교수를 포함해 4명입니다.
 
 아래 '검증과 결과'에서 전역 클러스터링은 본인이 수행한 분석이고, 나머지 수치는 연구팀 전체의 결과입니다.

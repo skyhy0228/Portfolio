@@ -150,7 +150,7 @@ const publications = defineCollection({
     authors: z.array(z.string()),
     /** authors 배열에서 본인의 위치 (0부터) */
     selfIndex: z.number().int().nonnegative(),
-    role: z.enum(['first-author', 'co-author']),
+    role: z.enum(['first-author', 'co-first-author', 'co-author']),
     /** authors 배열에서 교신저자의 위치 (0부터) */
     correspondingIndex: z.number().int().nonnegative().optional(),
     venue: z.string().optional(),

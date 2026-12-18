@@ -40,7 +40,7 @@ export const profile: Profile = {
   facts: [
     { label: '전공', value: '국립한국교통대학교 컴퓨터공학과' },
     { label: '연구', value: 'AI Data Science 연구실 학부연구생' },
-    { label: '논문', value: '학술대회 제1저자 1편 · 제2저자 1편' },
+    { label: '논문', value: '제1저자 1편 · 공동 제1저자 1편' },
     { label: '수상', value: 'AI 가드레일 경진대회 협회장상' },
   ],
   education: {

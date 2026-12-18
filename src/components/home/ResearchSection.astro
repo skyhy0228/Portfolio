@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { profile } from '../../data/profile';
-import { authorPositionLabel, formatPeriod, formatTeam, projectUrl } from '../../lib/site';
+import { authorRoleLabels, formatPeriod, formatTeam, projectUrl } from '../../lib/site';
 
 interface Props {
   publications: CollectionEntry<'publications'>[];
@@ -67,7 +67,7 @@ const { publications, researchProjects, detailIds } = Astro.props;
             return (
               <li class="pub">
                 <p class="pub-role">
-                  <span class="tag">{authorPositionLabel(d.selfIndex)}</span>
+                  <span class="tag">{authorRoleLabels[d.role]}</span>
                   {d.year && <span class="pub-year">{d.year}</span>}
                 </p>
                 <h4 class="pub-title" lang={/[가-힣]/.test(d.title) ? 'ko' : 'en'}>
