@@ -4,7 +4,6 @@ shortTitle: 축제 예약 시스템
 subtitle: 총동아리연합회 축제 체험 '귀로'와 방탈출 'MoonLight'에 실제로 적용해 예약을 받은 서버리스 웹 서비스
 category: vibe-coding
 parent: vibe-coding
-featured: true
 order: 3
 detail: true
 period:

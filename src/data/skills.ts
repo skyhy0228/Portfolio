@@ -117,6 +117,7 @@ export const skillGroups: SkillGroup[] = [
           'vibe-meet',
           'vibe-blackjack',
           'assignment-submission',
+          'portfolio',
         ],
       },
     ],

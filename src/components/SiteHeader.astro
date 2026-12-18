@@ -11,11 +11,10 @@ const { page } = Astro.props;
 const onHome = page === 'home';
 
 const sections = [
-  { id: 'proposals', label: '제안' },
   { id: 'featured', label: '대표 프로젝트' },
   { id: 'research', label: '연구' },
-  { id: 'projects', label: '전체 프로젝트' },
   { id: 'skills', label: '기술' },
+  { id: 'projects', label: '전체 프로젝트' },
   { id: 'activities', label: '활동' },
   { id: 'contact', label: '연락' },
 ];
@@ -27,7 +26,7 @@ const href = (id: string) => (onHome ? `#${id}` : withBase(`#${id}`));
   <div class="container header-inner">
     <a class="brand" href={onHome ? '#top' : withBase()}>
       <span class="brand-name">{profile.name}</span>
-      <span class="brand-role">AI 개발자</span>
+      <span class="brand-role">AI·데이터 포트폴리오</span>
     </a>
 
     <button
@@ -184,10 +183,6 @@ const href = (id: string) => (onHome ? `#${id}` : withBase(`#${id}`));
   }
 
   @media (max-width: 60rem) {
-    .brand-role {
-      display: none;
-    }
-
     .menu-toggle {
       display: inline-grid;
     }

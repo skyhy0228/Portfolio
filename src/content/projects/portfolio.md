@@ -1,5 +1,5 @@
 ---
-title: 개발자 포트폴리오 사이트
+title: AI·데이터 포트폴리오 사이트
 subtitle: 프로젝트와 연구 실적을 근거 자료와 함께 정리한 Astro 정적 사이트
 category: vibe-coding
 parent: vibe-coding
@@ -16,6 +16,7 @@ techStack:
   - TypeScript
   - GitHub Actions
   - Claude Code
+  - Codex
 highlights:
   - 프로젝트 목록 검색, 분류·기술 필터, 프로젝트별 상세 페이지
   - 반응형 레이아웃, 다크 모드, 키보드 탐색
@@ -23,7 +24,7 @@ highlights:
 contribution:
   mine:
     - 담을 프로젝트와 공개 범위 결정, 수치·기여 표현을 자료와 대조
-  aiAssist: Claude Code로 구현했습니다. 콘텐츠의 사실 여부와 공개 범위는 직접 확인하고 정했습니다.
+  aiAssist: Claude Code로 구현하고 Codex로 소개와 프로젝트 구성을 다듬었습니다. 콘텐츠의 사실 여부와 공개 범위는 직접 확인하고 정했습니다.
 links:
   github: https://github.com/skyhy0228/Portfolio
 visibility: public

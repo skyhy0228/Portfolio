@@ -245,7 +245,7 @@ button {
 
 /* 섹션 공통 */
 .section {
-  padding-block: var(--space-8);
+  padding-block: clamp(var(--space-6), 4vw, var(--space-8));
   border-top: 1px solid var(--rule);
 }
 

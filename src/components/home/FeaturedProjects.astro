@@ -38,10 +38,6 @@ function topEvidence(project: CollectionEntry<'projects'>) {
       <h2 id="featured-title" class="section-title">
         대표 프로젝트
       </h2>
-      <p class="section-lead">
-        가장 깊이 있게 개발한 세 프로젝트입니다. 상세 페이지에 구조, 기술 선택 이유, 문제 해결 과정,
-        검증 결과와 근거를 정리했습니다.
-      </p>
     </div>
 
     <ol class="features" role="list">
@@ -99,7 +95,6 @@ function topEvidence(project: CollectionEntry<'projects'>) {
                 <a href={projectUrl(project.id)}>{d.title}</a>
               </h3>
               <p class="feature-subtitle">{d.subtitle}</p>
-              <p class="feature-summary">{d.summary}</p>
               {d.highlights.length > 0 && (
                 <ul class="feature-highlights" role="list">
                   {d.highlights.map((h) => (
@@ -210,11 +205,6 @@ function topEvidence(project: CollectionEntry<'projects'>) {
     line-height: 1.5;
   }
 
-  .feature-summary {
-    margin-top: var(--space-4);
-    max-width: var(--measure);
-  }
-
   .feature-highlights {
     display: grid;
     gap: var(--space-2);
@@ -258,12 +248,35 @@ function topEvidence(project: CollectionEntry<'projects'>) {
       gap: var(--space-4);
     }
 
-    .feature-aside {
-      order: 2;
+    .feature-body {
+      display: contents;
     }
 
-    .feature-body {
-      order: 1;
+    .feature-title,
+    .feature-subtitle,
+    .feature-highlights {
+      order: -1;
+    }
+
+    .feature-subtitle {
+      margin-top: calc(-1 * var(--space-2));
+      font-size: var(--fs-base);
+    }
+
+    .feature-aside {
+      background: var(--surface);
+      padding: var(--space-3);
+      border-radius: var(--radius-s);
+    }
+
+    .feature-aside :global(img) {
+      max-width: 22rem;
+      width: 100%;
+    }
+
+    .feature-highlights,
+    .feature-footer {
+      margin-block: 0;
     }
   }
 </style>

@@ -3,7 +3,7 @@
   "type": "module",
   "version": "1.0.0",
   "private": true,
-  "description": "이호열 개발자 포트폴리오 (Astro 정적 사이트, GitHub Pages 배포)",
+  "description": "이호열 AI·데이터 포트폴리오 (Astro 정적 사이트, GitHub Pages 배포)",
   "engines": {
     "node": ">=22.12.0"
   },

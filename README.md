@@ -1,14 +1,16 @@
-# 이호열 개발자 포트폴리오
+# 이호열 | AI·데이터 포트폴리오
 
-검색·추천·LLM 시스템과 연구 경험을 근거 자료와 함께 소개하는 정적 웹사이트입니다.
+검색·추천 시스템을 개발하고 이미지와 시계열 데이터를 분석합니다. 각 프로젝트에 직접 맡은 일과 팀의 연구 결과를 구분하고, 코드와 실험 조건을 함께 정리했습니다.
 
-**[포트폴리오 열기](https://skyhy0228.github.io/Portfolio/)**
+**[포트폴리오 열기](https://skyhy0228.github.io/Portfolio/)** · [연구와 논문](https://skyhy0228.github.io/Portfolio/#research) · [전체 프로젝트](https://skyhy0228.github.io/Portfolio/#projects) · [기술](https://skyhy0228.github.io/Portfolio/#skills)
 
-| 대표 프로젝트 | 내용 |
-| --- | --- |
-| [AI 가드레일·교육용 튜터](https://skyhy0228.github.io/Portfolio/projects/knut-halt/) | 교육자료 근거로 답하는 AI 튜터와 답변 검증 가드레일 API (팀 KNUT HALT 팀장, 경진대회 협회장상) |
-| [DeepNews](https://skyhy0228.github.io/Portfolio/projects/deepnews/) | 광고성 판별·요약·개인화 추천 뉴스 서비스 (팀장, 팀 졸업작품) |
-| [축제 체험 예약 시스템](https://skyhy0228.github.io/Portfolio/projects/event-reservation/) | 실제 행사 2건에 적용해 예약을 받은 서버리스 예약 서비스 (바이브 코딩 사례) |
+| 대표 프로젝트 | 역할 | 구현과 분석 |
+| --- | --- | --- |
+| [AI 가드레일·교육용 튜터](https://skyhy0228.github.io/Portfolio/projects/knut-halt/) | 팀장 · 튜터 개발 | 교재 검색과 인용 검증을 구현했습니다. 공개 개발 세트 119문항에서 근거 섹션 Recall@1이 가장 높은 BM25(0.891)를 채택했습니다. |
+| [DeepNews](https://skyhy0228.github.io/Portfolio/projects/deepnews/) | 팀장 · 데이터 처리와 추천 | 한국어 뉴스 본문을 정제하고, 키워드의 TF-IDF 유사도와 독자의 관심 분야·열람 이력을 반영해 추천 순위를 정했습니다. |
+| [공사현장 Scene Graph 연구](https://skyhy0228.github.io/Portfolio/projects/lvlm-scene-schema/) | 제2저자 · 그래프 분석 | CompGCN으로 객체와 관계를 벡터로 표현하고, 텍스트·그래프·결합 표현으로 장면 유형을 구분할 수 있는지 비교했습니다. |
+
+연구실에서는 코레일 예매 데이터를 전처리하고 Prophet으로 시계열을 예측했습니다. ROS2 강화학습 시뮬레이션 연구에서는 로봇의 위치와 방향을 반영한 보상 함수를 설계하고 제1저자로 학술대회에서 발표했습니다.
 
 ## 기술 구성
 
@@ -74,19 +76,11 @@ visibility: public # public | private
 ```
 
 - 상세 페이지를 만들려면 `detail: true`를 추가하고 `architecture`, `implementation`, `technicalDecisions`, `challenges`, `contribution`, `evaluation`, `limitations`를 채웁니다. 필드 구조는 `src/content.config.ts`에 있습니다.
-- 대표 프로젝트로 올리려면 `featured: true`와 `order`를 지정합니다. 카드에 보일 대표 성과는 `outcome`에 한 줄로 적습니다.
+- 대표 프로젝트는 `detail: true`, `featured: true`와 `order`를 지정합니다. 홈에 표시할 핵심 작업과 결과는 `highlights`, 수상이나 논문 게재 등은 `outcome`에 적습니다.
 - 다른 프로젝트의 하위 사례로 묶으려면 `parent`에 상위 프로젝트 id를 적습니다(예: `parent: vibe-coding`). 상위 페이지의 '그 밖의 사례'로 보내려면 `supporting: true`를 더합니다. 하위 사례도 전체 프로젝트 목록에서 검색·필터로 찾을 수 있습니다.
 - 진행 중인 프로젝트는 `period.end`에 `present`를 적으면 '현재'로 표시됩니다.
 - 각 항목에는 `evidence`(커밋, 코드, 문서 링크)를 붙일 수 있고, 화면에서 주장 옆에 근거로 표시됩니다.
 - 기술 목록에 연결하려면 `src/data/skills.ts`의 `projects` 배열에 파일 이름(id)을 추가합니다. 없는 id를 쓰면 빌드가 실패해 바로 알 수 있습니다.
-
-### 서비스 제안 추가 (입사 후 구현해 보고 싶은 기능)
-
-`src/content/proposals/`에 Markdown 파일을 추가하면 메인의 '입사 후 구현해 보고 싶은 기능' 섹션과 `/proposals/파일이름/` 상세 페이지가 생깁니다. 개발한 프로젝트 목록과는 섞이지 않습니다.
-
-- 필드 구조는 `src/content.config.ts`의 `proposals` 스키마에 있습니다. 기능 설명은 `sections` 블록(흐름도, 가상 화면, 카드, 목록, 주의 문구)을 필요한 것만 채웁니다.
-- 대상 서비스에 대한 서술은 공개 자료로 확인한 것만 `observed`에 출처와 함께 적고, 효과는 검증 가설과 측정 계획으로만 씁니다.
-- `connections`의 `project`에는 프로젝트 파일 이름(id)을 적습니다. 없는 id면 빌드가 실패합니다.
 
 ### 사진 추가
 

@@ -3,6 +3,7 @@ title: 공사현장 Scene Graph 및 LVLM 관계 검증 연구
 shortTitle: 공사현장 Scene Graph 연구
 subtitle: LVLM 기반 관계 검증과 그래프 임베딩·클러스터링을 활용한 공사현장 장면 분석
 category: research
+featured: true
 order: 3
 detail: true
 period:
@@ -29,9 +30,9 @@ techStack:
   - Depth Anything V2
   - OpenCV
 highlights:
-  - Scene Graph의 객체와 관계를 CompGCN으로 임베딩하고 클러스터링해, 전역 군집으로 장면 유형을 나눌 수 있는지 분석했습니다.
-  - 연구팀은 공사현장 이미지 3,963장과 GPT·Gemini 계열 캡션 15,805개를 시각 그래프와 대조했습니다.
-  - 근거 관문을 적용하자 3객체 모티프 107건 중 31건만 스키마 후보로 남았습니다(연구팀 결과).
+  - 연구팀은 공사현장 사진 3,963장에서 작업자와 장비의 위치 관계를 분석하고, 모델이 생성한 설명 15,805개와 대조했습니다.
+  - 저는 CompGCN으로 객체와 관계를 벡터로 표현하고, 장면 유형에 따라 군집이 나뉘는지 실험했습니다.
+  - 텍스트와 그래프를 따로 써도, 결합해도 군집이 하나만 나왔습니다. 연구팀은 이후 작업자와 굴착기의 근접 관계를 기준으로 장면 스키마를 구성했습니다.
 architecture:
   caption: 연구 흐름 (연구팀의 관계 검증과 본인이 맡은 그래프 분석)
   stages:
