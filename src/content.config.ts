@@ -23,7 +23,7 @@ const projects = defineCollection({
       shortTitle: z.string().optional(),
       /** 한 줄 설명: 무엇을 하는 프로젝트인가 */
       subtitle: z.string(),
-      category: z.enum(['ai-ml', 'research', 'vibe-coding', 'etc']),
+      category: z.enum(['ai-ml', 'research', 'infrastructure', 'vibe-coding', 'etc']),
       featured: z.boolean().default(false),
       /** 같은 분류 안에서의 노출 순서 (작을수록 먼저) */
       order: z.number().default(100),
@@ -66,6 +66,7 @@ const projects = defineCollection({
             z.object({
               title: z.string(),
               items: z.array(z.string()),
+              state: z.enum(['completed', 'planned']).optional(),
             }),
           ),
           note: z.string().optional(),
@@ -110,7 +111,26 @@ const projects = defineCollection({
           }),
         )
         .default([]),
+      benchmarks: z
+        .array(
+          z.object({
+            title: z.string(),
+            unit: z.string(),
+            maximum: z.number().positive(),
+            rows: z.array(
+              z.object({
+                label: z.string(),
+                value: z.number().nonnegative(),
+                display: z.string().optional(),
+                series: z.enum(['baseline', 'comparison']).optional(),
+              }),
+            ),
+            note: z.string().optional(),
+          }),
+        )
+        .default([]),
       results: z.array(z.string()).default([]),
+      plans: z.array(z.object({ title: z.string(), items: z.array(z.string()) })).default([]),
       limitations: z.array(z.string()).default([]),
       award: z
         .object({

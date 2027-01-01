@@ -34,9 +34,9 @@ export interface Profile {
 export const profile: Profile = {
   name: '이호열',
   nameEn: 'Hoyeol Lee',
-  tagline: '검색·추천 시스템을 개발하고 이미지와 시계열 데이터를 분석합니다.',
+  tagline: 'AI 모델과 검색·추천 서비스를 개발하고, GPU 연구 인프라를 구축합니다.',
   intro:
-    '교육용 AI 튜터와 개인화 뉴스 추천 시스템을 개발하며 두 팀을 이끌었습니다. 연구실에서는 공사현장 사진 속 객체 관계를 그래프로 분석하고, 코레일 예매 추이를 예측했습니다.',
+    '교육용 AI 튜터와 개인화 뉴스 추천 시스템을 개발하고, 연구실에서 그래프 신경망과 시계열 예측을 연구했습니다. GPU 서버 2대와 파일 서버 2대의 연구 환경을 구성하고 관리했으며, 현재 Kubernetes 기반 로컬 코딩 LLM 클러스터를 개발 중입니다.',
   facts: [
     { label: '전공', value: '국립한국교통대학교 컴퓨터공학과' },
     { label: '연구', value: 'AI Data Science 연구실 학부연구생' },
@@ -59,8 +59,8 @@ export const profile: Profile = {
     phone: '010-2643-8358',
   },
   site: {
-    title: '이호열 | AI·데이터 포트폴리오',
+    title: '이호열 | AI 개발 및 인프라 포트폴리오',
     description:
-      '이호열의 AI·데이터 포트폴리오. 교육용 AI 튜터의 검색 성능 비교, DeepNews의 뉴스 개인화 추천, 공사현장 그래프 분석과 철도 예매 시계열 예측을 소개합니다.',
+      '이호열의 AI 연구 및 개발 기록. RAG와 추천 시스템, 그래프·시계열 연구, 25GbE 연구 인프라 및 Kubernetes GPU 클러스터 프로젝트를 소개합니다.',
   },
 };

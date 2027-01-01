@@ -3,6 +3,8 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { Picture } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArchitectureFlow from '../../components/ArchitectureFlow.astro';
+import InfrastructureDiagram from '../../components/InfrastructureDiagram.astro';
+import BenchmarkChart from '../../components/BenchmarkChart.astro';
 import EvidenceLinks from '../../components/EvidenceLinks.astro';
 import Icon from '../../components/Icon.astro';
 import {
@@ -58,13 +60,20 @@ const sections = [
   { id: 'implementation', label: '핵심 구현', show: d.implementation.length > 0 },
   { id: 'decisions', label: '기술 선택 이유', show: d.technicalDecisions.length > 0 },
   { id: 'challenges', label: '문제 해결', show: d.challenges.length > 0 },
-  { id: 'evaluation', label: '검증과 결과', show: d.evaluation.length > 0 || Boolean(d.award) },
+  {
+    id: 'evaluation',
+    label: '검증과 결과',
+    show: d.evaluation.length > 0 || d.benchmarks.length > 0 || Boolean(d.award),
+  },
+  { id: 'plans', label: '향후 계획', show: d.plans.length > 0 },
   { id: 'limitations', label: '한계', show: d.limitations.length > 0 },
 ].filter((s) => s.show);
 ---
 
 <BaseLayout title={d.title} description={`${d.subtitle}. ${d.summary}`} page="detail">
-  <article class="detail container">
+  <article
+    class:list={['detail container', { 'detail--infrastructure': d.category === 'infrastructure' }]}
+  >
     <nav class="breadcrumb" aria-label="현재 위치">
       <a href={withBase('#projects')}>
         <Icon name="arrow-left" />
@@ -74,9 +83,15 @@ const sections = [
 
     <header class="detail-head">
       <p class="detail-tags">
-        {d.featured && <span class="tag tag--featured">대표 프로젝트</span>}
+        {d.featured && d.category !== 'infrastructure' && (
+          <span class="tag tag--featured">대표 프로젝트</span>
+        )}
         <span class="tag">{categoryLabels[d.category]}</span>
-        <span class="tag">{statusLabels[d.status]}</span>
+        <span class="tag">
+          {d.category === 'infrastructure' && d.status === 'completed'
+            ? '초기 구축 완료 / 운영 경험'
+            : statusLabels[d.status]}
+        </span>
         {parent && (
           <a class="tag tag--link" href={projectUrl(parent.id)}>
             {parent.data.shortTitle ?? parent.data.title}의 사례
@@ -282,7 +297,11 @@ const sections = [
         <h2 id="architecture-title" class="block-title">
           구조
         </h2>
-        <ArchitectureFlow {...d.architecture} />
+        {d.category === 'infrastructure' ? (
+          <InfrastructureDiagram {...d.architecture} />
+        ) : (
+          <ArchitectureFlow {...d.architecture} />
+        )}
       </section>
     )}
 
@@ -355,11 +374,14 @@ const sections = [
       </section>
     )}
 
-    {(d.evaluation.length > 0 || d.award) && (
+    {(d.evaluation.length > 0 || d.benchmarks.length > 0 || d.award) && (
       <section id="evaluation" class="block" aria-labelledby="evaluation-title">
         <h2 id="evaluation-title" class="block-title">
           검증과 결과
         </h2>
+        {d.benchmarks.map((benchmark) => (
+          <BenchmarkChart benchmark={benchmark} />
+        ))}
         {d.award && (
           <div class="claim">
             <p class="claim-body award">
@@ -385,6 +407,26 @@ const sections = [
             </li>
           ))}
         </ol>
+      </section>
+    )}
+
+    {d.plans.length > 0 && (
+      <section id="plans" class="block" aria-labelledby="plans-title">
+        <h2 id="plans-title" class="block-title">
+          향후 계획 (미구현)
+        </h2>
+        <div class="plan-groups">
+          {d.plans.map((plan) => (
+            <div>
+              <h3>{plan.title}</h3>
+              <ul class="plain-list" role="list">
+                {plan.items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       </section>
     )}
 
@@ -560,6 +602,43 @@ const sections = [
     min-height: 1.75rem;
   }
 
+  .detail--infrastructure .claim {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .detail--infrastructure .claim-body {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .prose :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    margin-block: var(--space-4);
+    font-size: var(--fs-sm);
+    table-layout: fixed;
+  }
+  .prose :global(th),
+  .prose :global(td) {
+    padding: var(--space-2);
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+    overflow-wrap: anywhere;
+    vertical-align: top;
+  }
+  .prose :global(th) {
+    background: var(--surface);
+  }
+  .plan-groups {
+    display: grid;
+    gap: var(--space-4);
+  }
+  .plan-groups > div {
+    border-left: 2px dashed var(--rule-strong);
+    padding-left: var(--space-4);
+  }
+  .plan-groups h3 {
+    margin-bottom: var(--space-2);
+    font-size: var(--fs-md);
+  }
   .detail-title {
     margin-top: var(--space-4);
     font-size: var(--fs-2xl);
@@ -569,10 +648,10 @@ const sections = [
 
   .detail-subtitle {
     margin-top: var(--space-3);
-    font-size: var(--fs-lg);
+    font-size: var(--fs-md);
     line-height: 1.45;
     color: var(--ink-2);
-    max-width: 40ch;
+    max-width: 65ch;
     letter-spacing: -0.02em;
   }
 
@@ -629,9 +708,8 @@ const sections = [
   .toc a {
     display: inline-block;
     padding: 0.3rem 0.7rem;
-    border: 1px solid var(--rule-strong);
-    border-radius: 999px;
-    text-decoration: none;
+    border: 1px solid transparent;
+    text-decoration: underline;
     color: var(--ink-2);
   }
 

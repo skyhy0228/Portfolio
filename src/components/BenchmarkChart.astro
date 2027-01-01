@@ -1,0 +1,113 @@
+---
+import type { CollectionEntry } from 'astro:content';
+type Benchmark = CollectionEntry<'projects'>['data']['benchmarks'][number];
+interface Props {
+  benchmark: Benchmark;
+}
+const { benchmark: b } = Astro.props;
+---
+
+<figure class="benchmark">
+  <figcaption>
+    <h3>{b.title}</h3>
+    <span>{b.unit}</span>
+  </figcaption>
+  <ul role="list">
+    {b.rows.map((row) => (
+      <li>
+        <span class="label">{row.label}</span>
+        <span class="track" aria-hidden="true">
+          <span
+            class:list={['bar', { comparison: row.series !== 'baseline' }]}
+            style={`width: ${(row.value / b.maximum) * 100}%`}
+          ></span>
+        </span>
+        <span class="value">
+          {row.display ?? row.value} {b.unit}
+        </span>
+      </li>
+    ))}
+  </ul>
+  <p class="scale" aria-hidden="true">
+    <span>0</span>
+    <span>
+      {b.maximum} {b.unit}
+    </span>
+  </p>
+  {b.note && <p class="note">{b.note}</p>}
+</figure>
+<style>
+  .benchmark {
+    border-top: 1px solid var(--rule);
+    padding-block: var(--space-4);
+  }
+  figcaption {
+    display: flex;
+    gap: var(--space-2);
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: var(--space-3);
+  }
+  figcaption h3 {
+    font-size: var(--fs-md);
+  }
+  figcaption > span,
+  .note,
+  .scale {
+    font-size: var(--fs-sm);
+    color: var(--ink-3);
+  }
+  ul {
+    display: grid;
+    gap: var(--space-3);
+  }
+  li {
+    display: grid;
+    grid-template-columns: minmax(9rem, 1fr) minmax(0, 1.8fr) 9rem;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--fs-sm);
+  }
+  .track {
+    background: var(--surface-2);
+    height: 0.9rem;
+  }
+  .bar {
+    display: block;
+    background: var(--ink-3);
+    height: 100%;
+  }
+  .bar.comparison {
+    background: var(--link);
+  }
+  .value {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    font-weight: 600;
+  }
+  .scale {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--space-1) 0;
+  }
+  .note {
+    margin-top: var(--space-2);
+  }
+  @media (max-width: 40rem) {
+    li {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-1) var(--space-2);
+    }
+    .label {
+      grid-column: 1;
+    }
+    .value {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .track {
+      grid-column: 1 / -1;
+      height: 0.7rem;
+    }
+  }
+</style>

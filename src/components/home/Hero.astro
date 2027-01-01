@@ -27,8 +27,8 @@ import { profile } from '../../data/profile';
       <a class="button" href="#featured">
         대표 프로젝트
       </a>
-      <a class="button button--quiet" href="#research">
-        연구와 논문
+      <a class="button button--quiet" href="#infrastructure">
+        AI 인프라
       </a>
       <a class="button button--quiet" href={profile.contact.github}>
         <Icon name="github" />
@@ -43,7 +43,7 @@ import { profile } from '../../data/profile';
       alt={`${profile.name} 증명사진`}
       formats={['avif', 'webp']}
       widths={[240, 360, 540]}
-      sizes="(max-width: 48rem) 5rem, (max-width: 64rem) 12rem, 16rem"
+      sizes="(max-width: 48rem) 5rem, 8rem"
       loading="eager"
       fetchpriority="high"
     />
@@ -56,7 +56,7 @@ import { profile } from '../../data/profile';
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--space-4) var(--space-7);
     align-items: start;
-    padding-block: var(--space-7);
+    padding-block: var(--space-6);
   }
 
   .hero-name {
@@ -97,7 +97,7 @@ import { profile } from '../../data/profile';
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-3) var(--space-5);
-    margin-top: var(--space-5);
+    margin-top: var(--space-4);
     padding-top: var(--space-4);
     border-top: 1px solid var(--rule);
     max-width: var(--measure);
@@ -117,15 +117,15 @@ import { profile } from '../../data/profile';
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
-    margin-top: var(--space-5);
+    margin-top: var(--space-4);
   }
 
   /* 증명사진: 흰 배경 사진이 종이색 바탕과 섞이지 않도록 얇은 테두리로 경계를 준다 */
   .hero-portrait {
     grid-column: 2;
     grid-row: 1 / span 2;
-    align-self: center;
-    width: 16rem;
+    align-self: start;
+    width: 8rem;
   }
 
   .hero-portrait :global(img) {
@@ -140,7 +140,7 @@ import { profile } from '../../data/profile';
 
   @media (max-width: 64rem) {
     .hero-portrait {
-      width: 12rem;
+      width: 7rem;
     }
   }
 

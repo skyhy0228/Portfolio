@@ -1,0 +1,101 @@
+---
+interface Props {
+  caption: string;
+  stages: { title: string; items: string[]; state?: 'completed' | 'planned' }[];
+  note?: string;
+}
+const { caption, stages, note } = Astro.props;
+const groups = [
+  {
+    title: '구축 및 검증 완료',
+    planned: false,
+    stages: stages.filter((s) => s.state !== 'planned'),
+  },
+  {
+    title: '향후 계획 (미구현)',
+    planned: true,
+    stages: stages.filter((s) => s.state === 'planned'),
+  },
+].filter((group) => group.stages.length);
+---
+
+<figure class="diagram">
+  {groups.map((group) => (
+    <section class:list={['layer', { planned: group.planned }]} aria-label={group.title}>
+      <h3>{group.title}</h3>
+      <ol role="list" style={`--count: ${group.stages.length}`}>
+        {group.stages.map((stage) => (
+          <li>
+            <h4>{stage.title}</h4>
+            <ul>
+              {stage.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+  <figcaption>
+    {caption}
+    {note && <span>{note}</span>}
+  </figcaption>
+</figure>
+<style>
+  .diagram {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .layer {
+    border: 1px solid var(--rule-strong);
+    padding: var(--space-4);
+    background: var(--surface);
+  }
+  .layer.planned {
+    background: transparent;
+    border-style: dashed;
+  }
+  .layer h3 {
+    font-size: var(--fs-sm);
+    color: var(--link);
+    margin-bottom: var(--space-3);
+  }
+  .planned h3 {
+    color: var(--ink-3);
+  }
+  .layer > ol {
+    display: grid;
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+  .layer > ol > li {
+    position: relative;
+    min-width: 0;
+    border-left: 2px solid var(--link);
+    padding-left: var(--space-3);
+  }
+  .planned > ol > li {
+    border-left: 2px dashed var(--rule-strong);
+  }
+  .layer h4 {
+    margin-bottom: var(--space-2);
+  }
+  .layer ul {
+    padding-left: 1.1em;
+    color: var(--ink-2);
+    font-size: var(--fs-sm);
+  }
+  figcaption {
+    font-size: var(--fs-sm);
+    color: var(--ink-3);
+  }
+  figcaption span {
+    display: block;
+  }
+  @media (max-width: 47rem) {
+    .layer > ol {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

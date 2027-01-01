@@ -95,6 +95,34 @@ export const skillGroups: SkillGroup[] = [
     ],
   },
   {
+    title: 'AI 인프라 및 시스템 운영',
+    skills: [
+      {
+        name: 'Linux, Ubuntu, SSH',
+        projects: ['lab-ai-infrastructure', 'local-coding-llm-cluster'],
+      },
+      { name: 'NVIDIA GPU, CUDA', projects: ['lab-ai-infrastructure', 'local-coding-llm-cluster'] },
+      { name: 'NVIDIA MIG', projects: ['lab-ai-infrastructure'] },
+      { name: '25GbE, GlusterFS', projects: ['lab-ai-infrastructure'] },
+      {
+        name: '10GbE, iperf3, NCCL',
+        projects: ['local-coding-llm-cluster'],
+        note: '통신 경로와 병목 분석',
+      },
+      { name: 'Kubernetes (kubeadm), containerd', projects: ['local-coding-llm-cluster'] },
+      { name: 'NVIDIA Container Toolkit, Device Plugin', projects: ['local-coding-llm-cluster'] },
+      { name: 'Calico CNI, VXLAN', projects: ['local-coding-llm-cluster'] },
+      {
+        name: 'KubeRay, Ray',
+        projects: ['local-coding-llm-cluster'],
+        note: 'GPU Worker 등록 및 인증 검증; LLM 서빙은 계획 단계',
+      },
+      { name: '시스템 로그 및 OOM 분석, RAM 증설', projects: ['lab-ai-infrastructure'] },
+      { name: 'LVM, SMART, PCIe 진단', projects: ['local-coding-llm-cluster'] },
+      { name: '로컬 모델 파인튜닝 환경 구성', projects: ['lab-ai-infrastructure'] },
+    ],
+  },
+  {
     title: 'AI 코딩 도구',
     skills: [
       {
@@ -123,3 +151,14 @@ export const skillGroups: SkillGroup[] = [
     ],
   },
 ];
+
+// 아직 구축 완료하지 않은 기술은 숙련도 목록과 분리해 표시한다.
+export const plannedInfrastructure = {
+  project: 'local-coding-llm-cluster',
+  skills: [
+    'vLLM, llama.cpp (GGUF 및 RAM 오프로드)',
+    'LiteLLM, VS Code·OpenCode 코딩 에이전트 연동',
+    'Prometheus, Grafana, DCGM Exporter, node_exporter',
+    'Calico NetworkPolicy·HostEndpoint, Tailscale ACL 정책 적용',
+  ],
+};

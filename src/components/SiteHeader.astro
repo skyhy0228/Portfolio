@@ -12,6 +12,7 @@ const onHome = page === 'home';
 
 const sections = [
   { id: 'featured', label: '대표 프로젝트' },
+  { id: 'infrastructure', label: '인프라' },
   { id: 'research', label: '연구' },
   { id: 'skills', label: '기술' },
   { id: 'projects', label: '전체 프로젝트' },
@@ -26,7 +27,7 @@ const href = (id: string) => (onHome ? `#${id}` : withBase(`#${id}`));
   <div class="container header-inner">
     <a class="brand" href={onHome ? '#top' : withBase()}>
       <span class="brand-name">{profile.name}</span>
-      <span class="brand-role">AI·데이터 포트폴리오</span>
+      <span class="brand-role">AI 개발 / 인프라</span>
     </a>
 
     <button
@@ -63,14 +64,8 @@ const href = (id: string) => (onHome ? `#${id}` : withBase(`#${id}`));
     position: sticky;
     top: 0;
     z-index: 50;
-    background: color-mix(in srgb, var(--paper) 94%, transparent);
+    background: var(--paper);
     border-bottom: 1px solid var(--rule);
-  }
-
-  @supports (backdrop-filter: blur(1px)) {
-    .site-header {
-      backdrop-filter: blur(8px);
-    }
   }
 
   .header-inner {
@@ -126,10 +121,12 @@ const href = (id: string) => (onHome ? `#${id}` : withBase(`#${id}`));
     background: var(--surface);
   }
 
-  /* 현재 보고 있는 섹션: 형광펜 밑줄 */
+  /* 현재 보고 있는 섹션 */
   .site-nav a[aria-current='true'] {
     color: var(--ink);
-    background: linear-gradient(transparent 62%, var(--marker) 62%);
+    text-decoration: underline;
+    text-decoration-color: var(--link);
+    text-underline-offset: 0.35em;
   }
 
   .icon-button {
@@ -182,7 +179,7 @@ const href = (id: string) => (onHome ? `#${id}` : withBase(`#${id}`));
     display: none;
   }
 
-  @media (max-width: 60rem) {
+  @media (max-width: 64rem) {
     .menu-toggle {
       display: inline-grid;
     }

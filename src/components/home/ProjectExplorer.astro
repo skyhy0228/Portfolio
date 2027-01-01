@@ -24,13 +24,23 @@ const categories = categoryOrder
   }))
   .filter((c) => c.count > 0);
 
-// 두 개 이상의 프로젝트에서 쓴 기술만 필터 후보로 둔다 (선택지가 지나치게 길어지지 않게).
+// 반복 사용한 기술 및 인프라 핵심 기술을 필터 후보로 둔다.
 const techCount = new Map<string, number>();
 for (const p of projects) {
   for (const t of p.data.techStack) techCount.set(t, (techCount.get(t) ?? 0) + 1);
 }
+const infrastructureFilters = new Set([
+  'Kubernetes',
+  'KubeRay',
+  'Ray',
+  'NCCL',
+  'Calico',
+  '25GbE',
+  'GlusterFS',
+  'iperf3',
+]);
 const techOptions = [...techCount.entries()]
-  .filter(([, n]) => n >= 2)
+  .filter(([name, n]) => n >= 2 || infrastructureFilters.has(name))
   .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko'))
   .map(([name]) => name);
 
@@ -133,7 +143,11 @@ const titleById = new Map(projects.map((p) => [p.id, p.data.shortTitle ?? p.data
               <p class="row-tags">
                 {d.featured && <span class="tag tag--featured">대표</span>}
                 <span class="tag">{categoryLabels[d.category]}</span>
-                <span class="tag">{statusLabels[d.status]}</span>
+                <span class="tag">
+                  {d.category === 'infrastructure' && d.status === 'completed'
+                    ? '초기 구축 완료'
+                    : statusLabels[d.status]}
+                </span>
               </p>
               <p class="row-facts">
                 {period && <span>{period}</span>}

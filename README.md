@@ -1,6 +1,6 @@
-# 이호열 | AI·데이터 포트폴리오
+# 이호열 | AI 개발 및 인프라 포트폴리오
 
-검색·추천 시스템을 개발하고 이미지와 시계열 데이터를 분석합니다. 각 프로젝트에 직접 맡은 일과 팀의 연구 결과를 구분하고, 코드와 실험 조건을 함께 정리했습니다.
+검색·추천 시스템을 개발하고 이미지와 시계열 데이터를 분석하며 GPU 연구 환경과 멀티 노드 Kubernetes 인프라를 구축합니다. 각 프로젝트에 직접 맡은 일과 팀의 연구 결과를 구분하고, 코드와 실험 조건을 함께 정리했습니다.
 
 **[포트폴리오 열기](https://skyhy0228.github.io/Portfolio/)** · [연구와 논문](https://skyhy0228.github.io/Portfolio/#research) · [전체 프로젝트](https://skyhy0228.github.io/Portfolio/#projects) · [기술](https://skyhy0228.github.io/Portfolio/#skills)
 
@@ -11,6 +11,13 @@
 | [공사현장 Scene Graph 연구](https://skyhy0228.github.io/Portfolio/projects/lvlm-scene-schema/) | 공동 제1저자 · 그래프 분석 | CompGCN으로 객체와 관계를 벡터로 표현하고, 텍스트·그래프·결합 표현으로 장면 유형을 구분할 수 있는지 비교했습니다. |
 
 연구실에서는 코레일 예매 데이터를 전처리하고 Prophet으로 시계열을 예측했습니다. ROS2 강화학습 시뮬레이션 연구에서는 로봇의 위치와 방향을 반영한 보상 함수를 설계하고 제1저자로 학술대회에서 발표했습니다.
+
+### AI 인프라
+
+- [연구실 AI 인프라 구축 및 운영](https://skyhy0228.github.io/Portfolio/projects/lab-ai-infrastructure/): A100/A6000 및 파일 서버 2대, 25GbE·GlusterFS, OOM 조사와 RAM 증설.
+- [멀티 노드 GPU 기반 로컬 코딩 LLM 구축](https://skyhy0228.github.io/Portfolio/projects/local-coding-llm-cluster/): RTX 3090 6장, Kubernetes·KubeRay·NCCL 통신 및 Pod 네트워크 검증. LLM 추론과 코딩 에이전트 연동은 계획 단계.
+
+실측 수치는 조건과 한계를 명시하며 내부 기록과 식별 정보는 공개하지 않습니다.
 
 ## 기술 구성
 
@@ -62,7 +69,7 @@ scripts/
 ---
 title: 프로젝트 이름
 subtitle: 한 줄 설명
-category: ai-ml # ai-ml | research | vibe-coding | etc
+category: ai-ml # ai-ml | research | infrastructure | vibe-coding | etc
 status: completed # completed | prototype | in-progress | experiment | discontinued
 team:
   type: team # personal | team

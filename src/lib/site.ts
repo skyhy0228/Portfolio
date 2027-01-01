@@ -19,6 +19,7 @@ export function projectUrl(id: string): string {
 export const categoryLabels: Record<Project['data']['category'], string> = {
   'ai-ml': 'AI·머신러닝',
   research: '연구',
+  infrastructure: 'AI 인프라',
   'vibe-coding': '바이브 코딩',
   etc: '기타',
 };
@@ -27,6 +28,7 @@ export const categoryLabels: Record<Project['data']['category'], string> = {
 export const categoryOrder: Project['data']['category'][] = [
   'ai-ml',
   'research',
+  'infrastructure',
   'vibe-coding',
   'etc',
 ];
